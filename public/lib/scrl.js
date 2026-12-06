@@ -28,13 +28,13 @@ function passkeyCommand(text) {
 }
 // scrl_ota.h. SLOT_SIZE is the size of one app slot in partitions.csv.
 const OTA = { OP_BEGIN: 1, OP_END: 2, OP_ABORT: 3, EVT_BEGIN: 1, EVT_CREDIT: 2, EVT_END: 3, EVT_STOPPED: 4,
-  WINDOW: 4096, CREDIT_STEP: 2048, EVENT_LEN: 6, IDLE_MS: 30000, CONFIRM_MS: 600000, SLOT_SIZE: 0x1E0000 };
+  WINDOW: 4096, CREDIT_STEP: 2048, EVENT_LEN: 6, IDLE_MS: 30000, TRIAL_MS: 60000, ROLLBACK_MS: 120000, CONFIRM_MS: 600000, SLOT_SIZE: 0x1E0000 };
 const OTA_ERR = { OK: 0, REQUEST: 1, STATE: 2, NOT_PARKED: 3, SIZE: 4, FLASH: 5, SHA: 6, IMAGE: 7, TIMEOUT: 8,
   LINK: 9, ABORTED: 10, PENDING: 11 };
 const OTA_ERR_TEXT = ["OK", "the board did not understand the request", "wrong moment: an update runs, or none runs",
   "the car moves or AP is engaged", "the image does not fit, or the byte count is wrong", "a flash write failed",
   "the SHA-256 does not match", "this is not a valid app image for this chip and board", "the board got no data for 30 s",
-  "the phone disconnected", "the update was aborted", "the running image is not confirmed yet"];
+  "the phone disconnected", "the update was aborted", "the running image is still on trial (about 1 minute after an update), or not confirmed"];
 const otaErrText = n => OTA_ERR_TEXT[n] || `status ${n}`;
 
 const LIVE_LEN = 19;
@@ -52,7 +52,7 @@ const BLOCK_TEXT = {
   stale_das: "The last 0x39B frame is older than 1 s.",
   das_ap_state: "AP state is not 6.",
   das_hands_on: "No hands-on prompt.",
-  native_idle: "A steering wheel control is in use.",
+  native_idle: "A wheel control or the left stalk button was used in the last 5 s.",
   episode_done: "The ticks for this prompt are sent.",
   pair_aborted: "The second tick of a pair was not sent.",
   timer: "Timer mode: the interval runs.",
@@ -282,6 +282,10 @@ function parseVersion(v) {
 }
 // > 0 when a is newer than b, < 0 when older, 0 when the same. null when one of them is not a version.
 // A test version is older than its release: 0.7.0-rc.1 < 0.7.0.
+// Firmware 0.8.0 and newer: an update can start at any time (no parked check), and a new image works at once
+// and keeps itself after OTA.TRIAL_MS. Older firmware: car parked, and the image waits in Listen-Only for a confirm
+// (OTA.CONFIRM_MS, then it goes back).
+const otaTrial = info => !!(info && info.fw) && cmpVersion(info.fw, "0.8.0") >= 0;
 function cmpVersion(a, b) {
   const x = parseVersion(a), y = parseVersion(b);
   if (!x || !y) return null;
@@ -328,6 +332,6 @@ export {
   UUIDS, OPTIONAL, FLAG, CMD, isPasskey, passkeyCommand, OTA, OTA_ERR, OTA_ERR_TEXT, otaErrText, LIVE_LEN, STATUS_MAX,
   PHASES, BLOCKS, BLOCK_TEXT, AP_STATES, RESET_REASONS, resetReasonName, parseLive, parseStatus, mergeFlags,
   SETTING_KEYS, LIMITS, intervalMax, limitsFor, parseSettings, settingsDiff, otaBegin, parseOtaEvent, mayWrite,
-  FW_REPO, FW_SITE_LIVE, FW_SITE_PREVIEW, FW_LIVE_HOST, FW_SITES, fwSitesFor, releaseTag, releaseApiUrl, releasePageUrl, parseVersion, cmpVersion, assetSha, pickBuild, creditIsWhole, CHUNK_STEPS, nextChunk, platformChunk, otaWriteWithResponse, isAppleMobile, otaWriteMode, OTA_IOS_TEXT, IMG, checkImage, sha256, appendedHashOk, hex,
+  FW_REPO, FW_SITE_LIVE, FW_SITE_PREVIEW, FW_LIVE_HOST, FW_SITES, fwSitesFor, releaseTag, releaseApiUrl, releasePageUrl, parseVersion, cmpVersion, otaTrial, assetSha, pickBuild, creditIsWhole, CHUNK_STEPS, nextChunk, platformChunk, otaWriteWithResponse, isAppleMobile, otaWriteMode, OTA_IOS_TEXT, IMG, checkImage, sha256, appendedHashOk, hex,
   uptimeText, BOARDS, CHIP_IDS, CAN_NAMES, boardOf, boardName, boardListenOnly,
 };
