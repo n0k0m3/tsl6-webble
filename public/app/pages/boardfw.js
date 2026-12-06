@@ -73,9 +73,10 @@ async function start() {
     return;
   }
   const warn = U.warnings.length ? `\n\n${U.warnings.join("\n")}` : "";
+  const oldGate = !SC.otaTrial(board().info);
   if (!(await confirmBox({
-    en: `Send ${img.info.project} ${img.info.version} for ${img.info.board} to the board? The car must be parked. The board is in Listen-Only during the update and until you confirm the new image.${warn}`,
-    zh: `将 ${img.info.project} ${img.info.version}（${img.info.board}）发送到模块吗？车辆必须已停好。更新期间以及确认新固件之前，模块处于只听模式。${warn}`,
+    en: `Send ${img.info.project} ${img.info.version} for ${img.info.board} to the board? ${oldGate ? "The car must be parked: this board firmware (before 0.8.0) refuses an update when the car moves or AP is engaged. " : ""}The board is in Listen-Only during the update: it sends no scroll ticks and no car features for a few minutes.${warn}`,
+    zh: `将 ${img.info.project} ${img.info.version}（${img.info.board}）发送到模块吗？${oldGate ? "车辆必须已停好：此模块固件（早于 0.8.0）在车辆行驶或 AP 启用时拒绝更新。" : ""}更新期间模块处于只听模式：几分钟内不发送滚轮信号和车辆功能。${warn}`,
   }, L("Board firmware", "模块固件"), L("Send", "发送"), { focusCancel: true }))) return;
   U.running = true; U.canAbort = false; U.abortAsked = false; U.sent = 0; U.size = img.bytes.length; U.tone = "";
   redraw();
@@ -87,9 +88,14 @@ async function start() {
       onSent: () => { U.canAbort = false; redraw(); },
       aborted: () => U.abortAsked,
     });
-    U.text = r.pending ? L("The new image runs. Check the Car tab, then confirm the image.", "新固件已运行。请查看车辆页，然后确认固件。")
-      : L("The board is back, but it does not run a new image. It went back to the old one.", "模块已恢复，但未运行新固件，已回退到旧固件。");
-    U.tone = r.pending ? "ok" : "bad";
+    // Firmware 0.8.0 keeps a new image by itself, so "pending" can be over already: then the version tells.
+    const B2 = board();
+    const trial = !!(B2 && SC.otaTrial(B2.info));
+    const runsNew = r.pending || (trial && B2.info.fw === img.info.version);
+    U.text = !runsNew ? L("The board is back, but it does not run a new image. It went back to the old one.", "模块已恢复，但未运行新固件，已回退到旧固件。")
+      : trial ? L("The new image runs and works as usual. The board keeps it by itself after 1 minute.", "新固件已运行，功能照常。1 分钟后模块将自动保留它。")
+      : L("The new image runs. Check the Car tab, then confirm the image.", "新固件已运行。请查看车辆页，然后确认固件。");
+    U.tone = runsNew ? "ok" : "bad";
   } catch (e) {
     const more = e.smaller ? L(` Start again: the app now writes ${e.nextChunk} bytes at a time.`, ` 请重新开始：现在每次写入 ${e.nextChunk} 字节。`) : "";
     U.text = L(`The update stopped: ${e.message.replace(/\.$/, "")}. The board keeps its old image.`, `更新已停止：${e.message.replace(/\.$/, "")}。模块保留旧固件。`) + more;
@@ -177,7 +183,7 @@ definePage("boardfw", params => {
     prog.hidden = !U.running;
     prog.max = U.size || 1; prog.value = U.sent;
     msgOut.className = "out " + U.tone;
-    msgOut.textContent = pending && !U.running && !U.text ? L("Confirm the running image first (see the warning above).", "请先确认正在运行的固件（见上方提示）。") : U.text;
+    msgOut.textContent = pending && !U.running && !U.text ? (SC.otaTrial(B.info) ? L("The running image is on trial. Wait about 1 minute, then send.", "正在运行的固件处于试运行中。请等待约 1 分钟后再发送。") : L("Confirm the running image first (see the warning above).", "请先确认正在运行的固件（见上方提示）。")) : U.text;
     startBtn.disabled = !B || !U.image || U.running || pending;
     abortBtn.hidden = !(U.running && U.canAbort);
     fileIn.disabled = U.running;

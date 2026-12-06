@@ -645,8 +645,8 @@ await scenario("update-and-confirm", "mock=h2", {}, async page => {
   if (await early.isVisible()) { await early.click(); await toastIs(page, /connects again by itself/); }
   await openTool(page, "boardfw");
   await page.waitForFunction(() => /The new image runs/.test(document.querySelector("[data-id=bfw-msg]").textContent), null, { timeout: 90000 });
-  assert.match(await text(page, "[data-id=board-banner]"), /not confirmed/);
-  assert.equal(await page.isDisabled("[data-id=bfw-start]"), true, "no second update before the confirm");
+  assert.match(await text(page, "[data-id=board-banner]"), /runs on trial/);
+  assert.equal(await page.isDisabled("[data-id=bfw-start]"), true, "no second update in the trial");
   // the warning and its button are on the Car tab too
   await tab(page, "status");
   await page.click("[data-id=warn-pending]");

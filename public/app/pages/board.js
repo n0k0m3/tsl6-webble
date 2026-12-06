@@ -35,8 +35,13 @@ function warnings() {
   const st = B.status, list = [];
   if (has(F.IMAGE_PENDING)) {
     const left = mmss(S.link.pendingLeft());
-    list.push(["pending", "bad", L(`A new firmware image runs and is not confirmed. The board stays in Listen-Only. It goes back to the old image in ${left}.`,
-      `新固件正在运行但尚未确认。模块保持只听模式，${left}后将回退到旧固件。`), L("Confirm image", "确认固件"), confirmImage]);
+    if (SC.otaTrial(board().info)) {
+      list.push(["pending", "ok", L(`A new firmware image runs on trial. It works as usual. The board keeps it by itself in ${left}.`,
+        `新固件正在试运行，功能照常。${left}后模块将自动保留它。`), L("Keep now", "立即保留"), confirmImage]);
+    } else {
+      list.push(["pending", "bad", L(`A new firmware image runs and is not confirmed. The board stays in Listen-Only. It goes back to the old image in ${left}.`,
+        `新固件正在运行但尚未确认。模块保持只听模式，${left}后将回退到旧固件。`), L("Confirm image", "确认固件"), confirmImage]);
+    }
   }
   if (has(F.BUS_OFF_LOCK)) {
     list.push(["lock", "bad", L(`The board had ${st.busOff} bus-off events and locked itself to Listen-Only. Check the wiring before you release the lock.`,

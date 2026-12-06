@@ -75,7 +75,10 @@ export class MockH2Transport {
   }
   flags() {
     const F = SC.FLAG, s = this.settings;
-    const active = s.op_mode === 1 && !this.lock && !this.pending && !this.ota;
+    // Firmware 0.8.0: a new image works at once and keeps itself after the trial. Older: Listen-Only until a confirm.
+    const trial = SC.otaTrial({ fw: this.fw });
+    if (this.pending && trial && this.uptime() * 1000 > SC.OTA.TRIAL_MS) { this.pending = false; this.say("UPD  image confirmed (trial passed)"); }
+    const active = s.op_mode === 1 && !this.lock && !(this.pending && !trial) && !this.ota;
     let f = F.HW4_SEEN | F.PINS_CHECKED | F.CAN_RUNNING;
     if (active) f |= F.ACTIVE | F.TX_ALLOWED;
     if (s.enabled) f |= F.ENABLED;

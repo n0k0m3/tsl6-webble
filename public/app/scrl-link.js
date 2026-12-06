@@ -377,12 +377,12 @@ export class ScrlLink extends LinkBase {
     await this.refresh();
     return !this.has(SC.FLAG.IMAGE_PENDING);
   }
-  // Seconds until an unconfirmed image goes back to the old one.
+  // Seconds until the trial of a new image ends: the board keeps it (firmware 0.8.0), or goes back (older).
   pendingLeft() {
     const B = this.board;
     if (!B.status) return 0;
     const up = B.status.uptime + Math.floor((Date.now() - B.statusAt) / 1000);
-    return Math.max(0, O.CONFIRM_MS / 1000 - up);
+    return Math.max(0, (SC.otaTrial(B.info) ? O.TRIAL_MS : O.CONFIRM_MS) / 1000 - up);
   }
 
   // ---- capture (firmware 0.4.0, TWAI boards): the board stays in Listen-Only while it runs
@@ -562,6 +562,6 @@ export class ScrlLink extends LinkBase {
     }
     this.expectRestart = false;
     this.dropLink();
-    throw new Error(`the board did not come back (${lastErr ? lastErr.message : "no answer"}). Connect again, then confirm the image. Without a confirm it goes back to the old image after 10 minutes`);
+    throw new Error(`the board did not come back (${lastErr ? lastErr.message : "no answer"}). Connect again and check the firmware version`);
   }
 }
