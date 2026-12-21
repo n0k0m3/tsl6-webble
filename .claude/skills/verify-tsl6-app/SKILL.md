@@ -12,7 +12,7 @@ The app is static files in `public/`. No build step. A user opens it in Chrome o
 
 The README lists more mock options (`&nocap`, `&capdrop=N`, `&lo`, `&pending` and others). The mocks answer from the notes of the app. They prove the wiring of the app, not a real module, board or Bluetooth stack.
 
-All helpers are in `scripts/` next to this file. Run them from the repository root. Each one takes a run name first (letters, digits, dashes). One run = one server, one browser session `vtsl6-<run>`, and one folder `~/.cache/verify-tsl6-app/<run>/` (set `VERIFY_TSL6_HOME` to move it).
+All helpers are in `scripts/` next to this file. Run them from the repository root. Each one takes a run name first (letters, digits, dashes). One run = one server, one browser session `vtsl6-<run>`, and one folder `~/.cache/verify-tsl6-app/<run>/` (set `VERIFY_TSL6_HOME` to move it). The browser session name is the same for all folders, so use a run name only once for your user, also with another `VERIFY_TSL6_HOME`.
 
 Requirements: `node`, `curl`, `playwright-cli` on `PATH` (`npm install -g @playwright/cli`; checked with 0.1.22), and Chrome at the `chrome` channel (`/usr/bin/google-chrome`). `doctor.sh` stops when `playwright-cli` is missing.
 
@@ -35,7 +35,7 @@ Two runs with different names work side by side. They share no port, no browser 
 $S/doctor.sh r1
 ```
 
-Read only. Exit 0 and one `ok` line when the server pid runs, `/__verify` on the port answers with this checkout's `public/` and that pid, and the browser shows the app URL. The line also gives the commit and `+changes` when the working tree differs from it. Run it first whenever a step acts strangely.
+Read only. Exit 0 and one `ok` line when the server pid runs, `/__verify` on the port answers with this checkout's `public/` and that pid, and the browser shows the app URL with its tab bar (`#tabs .tab`). The line also gives the commit and `+changes` when the working tree differs from it. Run it first whenever a step acts strangely.
 
 ## Drive
 
@@ -78,7 +78,7 @@ Proof standards:
 $S/down.sh r1
 ```
 
-It closes the run's browser session and stops the server pid that `up.sh` wrote, after it checks that the pid is this checkout's server. It removes the server files and the browser scratch, and keeps `evidence/`. Run it after every run, also after a failed one. Never kill by process name. Remove `~/.cache/verify-tsl6-app/<run>/` yourself when nobody needs the proof any more.
+It closes the run's browser session and stops the server pid that `up.sh` wrote, after it checks that `/__verify` on the run's port answers with that pid. It stops a run of this checkout, or a run whose checkout no longer exists. It refuses a run of another checkout. It removes the server files and the browser scratch, and keeps `evidence/`. Run it after every run, also after a failed one. Never kill by process name. Remove `~/.cache/verify-tsl6-app/<run>/` yourself when nobody needs the proof any more.
 
 ## Helpers
 
