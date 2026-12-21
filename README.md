@@ -215,7 +215,7 @@ PLAYWRIGHT_CORE=<path>/playwright-core/index.mjs CHROME=<path of chrome> node te
 ```
 
 - `test/scrl.mjs` checks the app against `test/fixtures/scrl-protocol.json`. That file holds what the board firmware defines and does: its constants, its board list and board descriptor, the output of its status packers, and the answer of its settings reader to each write that the app can send. `node tools/scrl-fixture.mjs <firmware repo>` writes it. Run that again after each change of the board protocol, and look at `git diff`.
-- `test/h2-ui.mjs` runs the scenarios. It serves `public/` on 127.0.0.1 itself. It skips without `playwright-core`. Three of the scenarios put a fake `navigator.bluetooth` in, so the real connect path runs: two with a board behind it, one with a TSL6 behind it. All scenarios answer from the mocks in the app.
+- `test/h2-ui.mjs` runs the scenarios. It serves `public/` on 127.0.0.1 itself. It skips without `playwright-core`. The CI job `test` installs it and fails when the test runs no scenario. Three of the scenarios put a fake `navigator.bluetooth` in, so the real connect path runs: two with a board behind it, one with a TSL6 behind it. All scenarios answer from the mocks in the app.
 
 ## Deploy
 

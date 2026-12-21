@@ -26,7 +26,8 @@ jobs:
       # test/h2-ui.mjs imports playwright-core and launches the Google Chrome of the runner image.
       - name: Install playwright-core
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright-core@1.66.1
-      # Without playwright-core the test prints "# skip" and exits 0. In CI a skip is a failure.
+      # Without playwright-core the test prints "# skip" and exits 0. In CI a skip is a failure:
+      # each scenario that passes prints a line that starts with "ok ", and the step needs at least one.
       # "shell: bash" runs with pipefail, so a failed test also fails the step through the pipe.
       - name: App in headless Chrome
         shell: bash
@@ -34,7 +35,7 @@ jobs:
           CHROME: /usr/bin/google-chrome
         run: |
           node test/h2-ui.mjs | tee "$RUNNER_TEMP/h2-ui.log"
-          if grep -q '^# skip' "$RUNNER_TEMP/h2-ui.log"; then
-            echo "::error::test/h2-ui.mjs skipped. It did not run."
+          if ! grep -q '^ok ' "$RUNNER_TEMP/h2-ui.log"; then
+            echo "::error::test/h2-ui.mjs ran no scenario. Without playwright-core it skips."
             exit 1
           fi
