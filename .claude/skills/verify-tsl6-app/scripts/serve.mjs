@@ -12,8 +12,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".woff2": "font/woff2", ".bin": "application/octet-stream" };
 const server = http.createServer((req, res) => {
-  let url;
-  try { url = decodeURIComponent(req.url.split("?")[0]); } catch { res.writeHead(400); res.end(); return; }
+  // A throw in this handler stops the server. A malformed escape throws in decodeURIComponent, and a NUL byte
+  // throws in fs.readFile, so both get 400 here.
+  let url = null;
+  try { url = decodeURIComponent(req.url.split("?")[0]); } catch {}
+  if (url === null || url.includes("\0")) { res.writeHead(400); res.end(); return; }
   if (url === "/__verify") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ app: "tsl6-webble", root, pid: process.pid }));
