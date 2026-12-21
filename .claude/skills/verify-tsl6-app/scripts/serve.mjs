@@ -12,7 +12,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".woff2": "font/woff2", ".bin": "application/octet-stream" };
 const server = http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split("?")[0]);
+  let url;
+  try { url = decodeURIComponent(req.url.split("?")[0]); } catch { res.writeHead(400); res.end(); return; }
   if (url === "/__verify") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ app: "tsl6-webble", root, pid: process.pid }));
