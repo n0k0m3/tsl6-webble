@@ -665,4 +665,17 @@ await test("capture recorder: an ID table, a mark, or both, with no frames is st
   }
 });
 
+await test("capture recorder: a gap after the last frame, or in a capture with no frames, is in the file", () => {
+  const C = V.capture;
+  const after = new CP.CaptureRecorder({});
+  after.add(fromHex(C.frames_hex));                                    // seq 0, the last frame at 150 ms
+  after.add(fromHex(C.ids_hex).map((v, i) => (i === 2 ? 4 : v)));      // seq 4: 3 packets missing after it
+  const lines = after.toText().split("\n");
+  assert.equal(lines.indexOf("# gap: 3 packet(s) missing here"), lines.indexOf("(0.150) can0 118#A0B1C2D3") + 1);
+  const none = new CP.CaptureRecorder({});
+  none.add(fromHex(C.ids_hex));                                        // seq 1
+  none.add(fromHex(C.mark_hex).map((v, i) => (i === 2 ? 3 : v)));     // seq 3: 1 packet missing, no frame at all
+  assert.match(none.toText(), /^# gap: 1 packet\(s\) missing here$/m);
+});
+
 console.log(`\nall ${n} tests passed`);

@@ -167,17 +167,19 @@ export class CaptureRecorder {
     out.push(`# frames ${this.frames}, lost in the board ring ${this.ringLost}, lost in the CAN queue ${this.queueLost}, packets missing ${this.packetsMissing}, duplicate packets dropped ${this.duplicates}`);
     const marks = [...this.marks].sort((a, b) => a.t - b.t);
     let mi = 0, gi = 0, n = 0;
+    const gapLine = ([, k]) => `# gap: ${k} packet(s) missing here`;
     const markLine = mk => `# step ${mk.step} at ${(mk.t / 1000).toFixed(3)}${stepText(mk.step) ? `: ${stepText(mk.step)}` : ""}`;
     for (const b of this.packets) {
       for (const [t, id, dlc, lost, data] of packetFrames(b)) {
         while (mi < marks.length && marks[mi].t <= t) out.push(markLine(marks[mi++]));
-        while (gi < this.seqGaps.length && this.seqGaps[gi][0] <= n) out.push(`# gap: ${this.seqGaps[gi++][1]} packet(s) missing here`);
+        while (gi < this.seqGaps.length && this.seqGaps[gi][0] <= n) out.push(gapLine(this.seqGaps[gi++]));
         if (lost) out.push("# frames lost in the board ring before the next frame");
         out.push(`(${(t / 1000).toFixed(3)}) can0 ${idText(id)}#${data}`);
         n++;
       }
     }
     while (mi < marks.length) out.push(markLine(marks[mi++]));
+    while (gi < this.seqGaps.length) out.push(gapLine(this.seqGaps[gi++]));
     out.push("# ID table: id, frames, period ms, dlc, last data");
     for (const e of this.idTable()) out.push(`# id ${idText(e.id)} ${e.frames} ${e.periodMs.toFixed(1)} ${e.dlc} ${e.data}`);
     return out.join("\n") + "\n";
