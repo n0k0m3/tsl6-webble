@@ -1,6 +1,5 @@
-# Runs the tests that need nothing outside this repository.
-# The vendor differential tests need the vendor Mini App code, and test/h2-ui.mjs needs playwright-core and Chrome,
-# so they do not run here. See "Tests" in README.md.
+# Runs the tests that need nothing outside this repository, and the browser test test/h2-ui.mjs.
+# The vendor differential tests need the vendor Mini App code, so they do not run here. See "Tests" in README.md.
 name: test
 
 on:
@@ -14,13 +13,29 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
       - name: Flash code
         run: node test/flash.mjs
       - name: BLE board codec and capture recorder
         run: node test/scrl.mjs
+      # test/h2-ui.mjs imports playwright-core and launches the Google Chrome of the runner image.
+      - name: Install playwright-core
+        run: npm install --no-save --no-package-lock --no-audit --no-fund playwright-core@1.66.1
+      # Without playwright-core the test prints "# skip" and exits 0. In CI a skip is a failure:
+      # each scenario that passes prints a line that starts with "ok ", and the step needs at least one.
+      # "shell: bash" runs with pipefail, so a failed test also fails the step through the pipe.
+      - name: App in headless Chrome
+        shell: bash
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          node test/h2-ui.mjs | tee "$RUNNER_TEMP/h2-ui.log"
+          if ! grep -q '^ok ' "$RUNNER_TEMP/h2-ui.log"; then
+            echo "::error::test/h2-ui.mjs ran no scenario. Without playwright-core it skips."
+            exit 1
+          fi
