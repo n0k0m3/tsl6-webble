@@ -12,12 +12,14 @@ PUBLIC="$(cd "$HERE/../../../../public" && pwd)"
 run_name() {
   [[ "${1:-}" =~ ^[A-Za-z0-9-]+$ ]] || { echo "usage: $(basename "$0") <run> ...  (run = letters, digits, dashes)" >&2; exit 2; }
   RUN="$1"; RUN_DIR="$VERIFY_TSL6_HOME/$RUN"; SESSION="vtsl6-$RUN"
-  own_run
+  own_run "${2:-}"
 }
 # playwright-cli for this run's browser. It runs in the run folder, so its snapshots and relative --filename paths land there.
 pw() { (cd "$RUN_DIR" && playwright-cli -s="$SESSION" "$@" 2>&1); }
 # A run folder belongs to the checkout that started it (file "owner"). run_name stops every helper when another checkout owns it.
+# With "stop" (down.sh), a run whose owner folder no longer exists belongs to nobody, so any checkout can stop it.
 own_run() {
   [[ ! -f "$RUN_DIR/owner" || "$(cat "$RUN_DIR/owner")" == "$PUBLIC" ]] && return 0
+  [[ "${1:-}" == stop && ! -d "$(cat "$RUN_DIR/owner")" ]] && return 0
   echo "run $RUN belongs to $(cat "$RUN_DIR/owner"), not to $PUBLIC. Use another run name." >&2; exit 1
 }

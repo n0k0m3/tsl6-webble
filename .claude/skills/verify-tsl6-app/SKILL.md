@@ -78,7 +78,7 @@ Proof standards:
 $S/down.sh r1
 ```
 
-It closes the run's browser session and stops the server pid that `up.sh` wrote, after it checks that the pid is this checkout's server. It removes the server files and the browser scratch, and keeps `evidence/`. Run it after every run, also after a failed one. Never kill by process name. Remove `~/.cache/verify-tsl6-app/<run>/` yourself when nobody needs the proof any more.
+It closes the run's browser session and stops the server pid that `up.sh` wrote, after it checks that `/__verify` on the run's port answers with that pid. It stops a run of this checkout, or a run whose checkout no longer exists. It refuses a run of another checkout. It removes the server files and the browser scratch, and keeps `evidence/`. Run it after every run, also after a failed one. Never kill by process name. Remove `~/.cache/verify-tsl6-app/<run>/` yourself when nobody needs the proof any more.
 
 ## Helpers
 
