@@ -47,7 +47,7 @@ const stamp = d => d.toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T"
 
 async function save() {
   const rec = lastRec;
-  if (!rec || !rec.frames) { toast(L("No frames to save yet.", "尚无可保存的数据。"), "bad", 2500); return; }
+  if (!rec || !rec.hasData) { toast(L("No frames to save yet.", "尚无可保存的数据。"), "bad", 2500); return; }
   const part = S.link && S.link.captureLive ? "-part" : "";
   await download(`scrl-capture-${stamp(rec.startedAt)}${part}.log`, rec.toText(stepText), "text/plain");
 }
@@ -64,7 +64,7 @@ definePage("capture", () => {
   async function start() {
     const link = board();
     if (!link || link.captureLive || link.captureStarting) return;
-    if (lastRec && lastRec.frames && !(await confirmBox({
+    if (lastRec && lastRec.hasData && !(await confirmBox({
       en: "Start a new capture? The frames of the last capture go away. Save them first if you need them.",
       zh: "开始新的采集吗？上次采集的数据将被清除。如需保留请先保存。",
     }, L("Capture", "采集"), L("Start", "开始"), { focusCancel: true }))) return;

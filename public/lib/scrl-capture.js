@@ -149,6 +149,8 @@ export class CaptureRecorder {
   get queueLost() { return this.state && this.firstState ? this.state.rxQueueLost - this.firstState.rxQueueLost : 0; }
   get packetsMissing() { return this.seqGaps.reduce((n, [, k]) => n + k, 0); }
   get seconds() { return this.firstT === null ? 0 : (this.lastT - this.firstT) / 1000; }
+  // True when there is something to save: frames, ID table entries or step marks.
+  get hasData() { return this.frames > 0 || this.ids.size > 0 || this.marks.length > 0; }
   // The ID table, busiest first, with the period in ms.
   idTable() {
     return [...this.ids.values()].map(e => ({ ...e, periodMs: e.frames > 1 ? (e.lastMs - e.firstMs) / (e.frames - 1) : 0 }))
