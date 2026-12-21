@@ -12,7 +12,7 @@ The app is static files in `public/`. No build step. A user opens it in Chrome o
 
 The README lists more mock options (`&nocap`, `&capdrop=N`, `&lo`, `&pending` and others). The mocks answer from the notes of the app. They prove the wiring of the app, not a real module, board or Bluetooth stack.
 
-All helpers are in `scripts/` next to this file. Run them from the repository root. Each one takes a run name first (letters, digits, dashes). One run = one server, one browser session `vtsl6-<run>`, and one folder `~/.cache/verify-tsl6-app/<run>/` (set `VERIFY_TSL6_HOME` to move it).
+All helpers are in `scripts/` next to this file. Run them from the repository root. Each one takes a run name first (letters, digits, dashes). One run = one server, one browser session `vtsl6-<run>`, and one folder `~/.cache/verify-tsl6-app/<run>/` (set `VERIFY_TSL6_HOME` to move it). The browser session name is the same for all folders, so use a run name only once for your user, also with another `VERIFY_TSL6_HOME`.
 
 Requirements: `node`, `curl`, `playwright-cli` on `PATH` (`npm install -g @playwright/cli`; checked with 0.1.22), and Chrome at the `chrome` channel (`/usr/bin/google-chrome`). `doctor.sh` stops when `playwright-cli` is missing.
 

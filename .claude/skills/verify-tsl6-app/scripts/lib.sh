@@ -21,5 +21,5 @@ pw() { (cd "$RUN_DIR" && playwright-cli -s="$SESSION" "$@" 2>&1); }
 own_run() {
   [[ ! -f "$RUN_DIR/owner" || "$(cat "$RUN_DIR/owner")" == "$PUBLIC" ]] && return 0
   [[ "${1:-}" == stop && ! -d "$(cat "$RUN_DIR/owner")" ]] && return 0
-  echo "run $RUN belongs to $(cat "$RUN_DIR/owner"), not to $PUBLIC. Use another run name." >&2; exit 1
+  echo "run $RUN belongs to $(cat "$RUN_DIR/owner"), not to $PUBLIC. Use another run name. If that checkout is gone, run down.sh $RUN first." >&2; exit 1
 }
