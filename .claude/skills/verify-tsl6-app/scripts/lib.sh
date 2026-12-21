@@ -5,6 +5,8 @@
 set -euo pipefail
 export NO_UPDATE_NOTIFIER=1 # playwright-cli: no update check on npm
 VERIFY_TSL6_HOME="${VERIFY_TSL6_HOME:-$HOME/.cache/verify-tsl6-app}"
+# pw() runs in the run folder, so a relative path would resolve a second time there.
+[[ "$VERIFY_TSL6_HOME" == /* ]] || VERIFY_TSL6_HOME="$PWD/$VERIFY_TSL6_HOME"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PUBLIC="$(cd "$HERE/../../../../public" && pwd)"
 run_name() {
