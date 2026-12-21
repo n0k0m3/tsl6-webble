@@ -15,4 +15,6 @@ node -e 'const i = JSON.parse(process.argv[1]); if (i.app !== "tsl6-webble" || i
 PAGE="$(pw --raw eval '() => JSON.stringify({ url: location.href, tabs: document.querySelectorAll("#tabs .tab").length, mock: document.body.classList.contains("is-mock") })')" \
   || fail "browser session $SESSION does not answer: $PAGE"
 echo "$PAGE" | grep -q "${URL}" || fail "the browser shows another page: $PAGE"
+# --raw prints the JSON text as a JSON string, so parse it two times.
+node -e 'process.exit(JSON.parse(JSON.parse(process.argv[1])).tabs > 0 ? 0 : 1)' "$PAGE" || fail "the page has no tab bar (#tabs .tab): $PAGE"
 echo "ok   server $URL (pid $PID, root $PUBLIC), browser $SESSION, page $PAGE, commit $(git -C "$PUBLIC" rev-parse --short HEAD)$(git -C "$PUBLIC" diff --quiet HEAD -- . || echo '+changes')"

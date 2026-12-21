@@ -35,7 +35,7 @@ Two runs with different names work side by side. They share no port, no browser 
 $S/doctor.sh r1
 ```
 
-Read only. Exit 0 and one `ok` line when the server pid runs, `/__verify` on the port answers with this checkout's `public/` and that pid, and the browser shows the app URL. The line also gives the commit and `+changes` when the working tree differs from it. Run it first whenever a step acts strangely.
+Read only. Exit 0 and one `ok` line when the server pid runs, `/__verify` on the port answers with this checkout's `public/` and that pid, and the browser shows the app URL with its tab bar (`#tabs .tab`). The line also gives the commit and `+changes` when the working tree differs from it. Run it first whenever a step acts strangely.
 
 ## Drive
 
