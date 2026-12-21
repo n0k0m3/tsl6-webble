@@ -3,7 +3,6 @@
 #   doctor.sh <run>
 source "$(dirname "$0")/lib.sh"
 run_name "${1:-}"
-own_run
 fail() { echo "FAIL $*"; exit 1; }
 command -v playwright-cli > /dev/null || fail "playwright-cli is not on PATH"
 [[ -f "$RUN_DIR/server.pid" && -f "$RUN_DIR/url" ]] || fail "run $RUN was not started (up.sh $RUN)"

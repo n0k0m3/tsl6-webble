@@ -4,7 +4,6 @@
 # Prints the app URL and the browser session name. Ready = the page shows its tab bar (#tabs .tab).
 source "$(dirname "$0")/lib.sh"
 run_name "${1:-}"; QUERY="${2:-mock=h2}"
-own_run
 if [[ -f "$RUN_DIR/server.pid" ]] && kill -0 "$(cat "$RUN_DIR/server.pid")" 2>/dev/null; then
   echo "run $RUN is up already: $(cat "$RUN_DIR/url"). Use another run name, or down.sh $RUN first." >&2; exit 1
 fi

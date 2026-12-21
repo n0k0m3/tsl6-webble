@@ -5,7 +5,6 @@
 source "$(dirname "$0")/lib.sh"
 run_name "${1:-}"
 [[ -d "$RUN_DIR" ]] || { echo "no run $RUN"; exit 0; }
-own_run
 pw close > /dev/null || true
 if [[ -f "$RUN_DIR/server.pid" ]]; then
   PID="$(cat "$RUN_DIR/server.pid")"
