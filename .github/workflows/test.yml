@@ -1,0 +1,26 @@
+# Runs the tests that need nothing outside this repository.
+# The vendor differential tests need the vendor Mini App code, and test/h2-ui.mjs needs playwright-core and Chrome,
+# so they do not run here. See "Tests" in README.md.
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Flash code
+        run: node test/flash.mjs
+      - name: BLE board codec and capture recorder
+        run: node test/scrl.mjs
