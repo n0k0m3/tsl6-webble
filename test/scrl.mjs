@@ -650,18 +650,32 @@ await test("capture recorder: a packet that comes two times counts once (seen on
   assert.equal((rec.toText().match(/^# step 3 /gm) || []).length, 1);
 });
 
-await test("capture recorder: an ID table and a mark with no frames is still a capture to save", () => {
+await test("capture recorder: an ID table, a mark, or both, with no frames is still a capture to save", () => {
   const C = V.capture;
   assert.equal(new CP.CaptureRecorder({}).hasData, false, "a fresh recorder holds nothing");
-  const rec = new CP.CaptureRecorder({});
-  rec.add(fromHex(C.ids_hex));
-  rec.add(fromHex(C.mark_hex));
-  assert.equal(rec.frames, 0);
-  assert.equal(rec.hasData, true);
-  const text = rec.toText();
-  assert.match(text, /^# step 3 at /m);
-  assert.match(text, /^# id /m);
-  assert.doesNotMatch(text, / can0 /);
+  for (const packets of [[C.ids_hex], [C.mark_hex], [C.ids_hex, C.mark_hex]]) {
+    const rec = new CP.CaptureRecorder({});
+    for (const hex of packets) rec.add(fromHex(hex));
+    assert.equal(rec.frames, 0);
+    assert.equal(rec.hasData, true, `${packets.length} packet(s)`);
+    const text = rec.toText();
+    assert.equal(/^# step 3 at /m.test(text), packets.includes(C.mark_hex), "a step line only for a mark");
+    assert.equal(/^# id /m.test(text), packets.includes(C.ids_hex), "ID lines only for an ID table");
+    assert.doesNotMatch(text, / can0 /);
+  }
+});
+
+await test("capture recorder: a gap after the last frame, or in a capture with no frames, is in the file", () => {
+  const C = V.capture;
+  const after = new CP.CaptureRecorder({});
+  after.add(fromHex(C.frames_hex));                                    // seq 0, the last frame at 150 ms
+  after.add(fromHex(C.ids_hex).map((v, i) => (i === 2 ? 4 : v)));      // seq 4: 3 packets missing after it
+  const lines = after.toText().split("\n");
+  assert.equal(lines.indexOf("# gap: 3 packet(s) missing here"), lines.indexOf("(0.150) can0 118#A0B1C2D3") + 1);
+  const none = new CP.CaptureRecorder({});
+  none.add(fromHex(C.ids_hex));                                        // seq 1
+  none.add(fromHex(C.mark_hex).map((v, i) => (i === 2 ? 3 : v)));     // seq 3: 1 packet missing, no frame at all
+  assert.match(none.toText(), /^# gap: 1 packet\(s\) missing here$/m);
 });
 
 console.log(`\nall ${n} tests passed`);
