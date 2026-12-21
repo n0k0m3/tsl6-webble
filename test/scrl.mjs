@@ -650,18 +650,19 @@ await test("capture recorder: a packet that comes two times counts once (seen on
   assert.equal((rec.toText().match(/^# step 3 /gm) || []).length, 1);
 });
 
-await test("capture recorder: an ID table and a mark with no frames is still a capture to save", () => {
+await test("capture recorder: an ID table, a mark, or both, with no frames is still a capture to save", () => {
   const C = V.capture;
   assert.equal(new CP.CaptureRecorder({}).hasData, false, "a fresh recorder holds nothing");
-  const rec = new CP.CaptureRecorder({});
-  rec.add(fromHex(C.ids_hex));
-  rec.add(fromHex(C.mark_hex));
-  assert.equal(rec.frames, 0);
-  assert.equal(rec.hasData, true);
-  const text = rec.toText();
-  assert.match(text, /^# step 3 at /m);
-  assert.match(text, /^# id /m);
-  assert.doesNotMatch(text, / can0 /);
+  for (const packets of [[C.ids_hex], [C.mark_hex], [C.ids_hex, C.mark_hex]]) {
+    const rec = new CP.CaptureRecorder({});
+    for (const hex of packets) rec.add(fromHex(hex));
+    assert.equal(rec.frames, 0);
+    assert.equal(rec.hasData, true, `${packets.length} packet(s)`);
+    const text = rec.toText();
+    assert.equal(/^# step 3 at /m.test(text), packets.includes(C.mark_hex), "a step line only for a mark");
+    assert.equal(/^# id /m.test(text), packets.includes(C.ids_hex), "ID lines only for an ID table");
+    assert.doesNotMatch(text, / can0 /);
+  }
 });
 
 console.log(`\nall ${n} tests passed`);
