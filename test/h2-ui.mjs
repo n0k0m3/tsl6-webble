@@ -323,6 +323,30 @@ await scenario("capture-id-list", "mock=h2", {}, async page => {
   assert.match(file, /# id 129 /, "the ID table still has every ID");
 });
 
+// A listed ID that never comes gives 0 frames, but the ID table and the step marks are still a capture to save.
+await scenario("capture-id-list-with-no-frames-still-saves", "mock=h2", {}, async page => {
+  await connect(page);
+  await capturePage(page);
+  await page.selectOption("[data-id=cap-mode]", "2");
+  await page.fill("[data-id=cap-list]", "399");
+  await page.click("[data-id=cap-start]");
+  await page.waitForFunction(() => /[1-9]/.test(document.querySelector("[data-page=capture] [data-row=ids] .kv").textContent), null, { timeout: 8000 });
+  await page.click("[data-id=cap-step-1]");
+  await page.waitForFunction(() => /✓/.test(document.querySelector("[data-id=cap-step-1]").textContent), null, { timeout: 8000 });
+  await page.click("[data-id=cap-stop]");
+  await page.waitForFunction(() => /Stopped after/.test(document.querySelector("[data-page=capture] [data-row=state] .kv").textContent), null, { timeout: 8000 });
+  assert.equal(await capKv(page, "frames"), "0");
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("[data-id=cap-save]")]);
+  const file = fs.readFileSync(await dl.path(), "utf8");
+  assert.doesNotMatch(file, / can0 /);
+  assert.match(file, /^# step 1 at /m);
+  assert.match(file, /^# id 118 /m, "the file ends with the table of every ID on the bus");
+  await page.click("[data-id=cap-start]");
+  assert.match(await text(page, ".dlg"), /Start a new capture/, "a new Start asks first");
+  await page.click(".dlg-btn:not(.primary)");
+  assert.match(await capKv(page, "state"), /Stopped after/, "Cancel keeps the capture");
+});
+
 await scenario("capture-drops-duplicate-packets", "mock=h2&capdup", {}, async page => {
   await connect(page);
   await capturePage(page);

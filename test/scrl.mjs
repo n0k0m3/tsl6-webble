@@ -650,4 +650,18 @@ await test("capture recorder: a packet that comes two times counts once (seen on
   assert.equal((rec.toText().match(/^# step 3 /gm) || []).length, 1);
 });
 
+await test("capture recorder: an ID table and a mark with no frames is still a capture to save", () => {
+  const C = V.capture;
+  assert.equal(new CP.CaptureRecorder({}).hasData, false, "a fresh recorder holds nothing");
+  const rec = new CP.CaptureRecorder({});
+  rec.add(fromHex(C.ids_hex));
+  rec.add(fromHex(C.mark_hex));
+  assert.equal(rec.frames, 0);
+  assert.equal(rec.hasData, true);
+  const text = rec.toText();
+  assert.match(text, /^# step 3 at /m);
+  assert.match(text, /^# id /m);
+  assert.doesNotMatch(text, / can0 /);
+});
+
 console.log(`\nall ${n} tests passed`);
