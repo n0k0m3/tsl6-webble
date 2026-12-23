@@ -3,6 +3,7 @@
 import { h, L, toast, confirmBox, showHelp, icon, chooseOption, toggle, plainLabel, groupHelpButton, extendHelp } from "../ui.js";
 import { S, definePage, onBus, ask, savePref, log, connect, askPassword, isH2, go } from "../app.js";
 import { toolGroup } from "./tools.js";
+import { torqueBus, torqueOnlyCard } from "./board.js";
 import { h2Options, h2Has, h2Fields, h2HasTsl6, h2HasEngine } from "../../lib/h2-menus.js";
 import { BY_ID, decodeSettings, encodeSettings, optionsFor, appliesTo, writeBlocker, settingsEchoMatches, TIME_PROMPT_ZH } from "../../lib/tsl6-settings.js";
 
@@ -234,6 +235,15 @@ definePage("settings", () => {
         h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, L("Mode", "模式"))),
           h("div", { class: "li-sub" }, B.status.opMode === 1 ? L("The board sends scroll ticks on Vehicle CAN", "模块向车辆CAN发送滚轮操作") : L("The board never sends", "模块从不发送"))),
         h("div", { class: "li-trail" }, h("span", { class: "val" }, B.status.opMode === 1 ? L("Active", "主动") : L("Listen-Only", "只听")), h("span", { class: "chev" }, icon("chevron-right", 18))))) : null;
+    // A bus with 0x370 (Party CAN): the board runs Torque Ack only. No Scroll Ack row and no car feature row works
+    // there, so none shows. The Torque Ack switch is on the Board page.
+    if (torqueBus()) {
+      masterSlot.replaceChildren(...(opCard ? [opCard] : []));
+      findBox.hidden = true;
+      legendSlot.replaceChildren();
+      el.append(torqueOnlyCard("set-torquebus"));
+      return;
+    }
     masterSlot.replaceChildren(...(opCard ? (engine ? [opCard, master] : [opCard]) : [master]));
     findBox.hidden = moduleOff;
     if (moduleOff) {

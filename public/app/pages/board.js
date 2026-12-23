@@ -1,14 +1,34 @@
 // Board page: what only the BLE board has. Warnings, mode, live state, exact times, counters, pairing.
 // The Car and Settings tabs show the board with the TSL6 rows that it shares. The rest is here.
 // boardBanner() draws the warnings. The Car tab shows them too, because one of them has a 10-minute limit.
-import { h, L, toast, confirmBox, promptBox, clear, toggle, icon } from "../ui.js";
-import { S, definePage, onBus, go, isH2 } from "../app.js";
+import { h, L, toast, confirmBox, promptBox, clear, toggle, icon, closeDialogs } from "../ui.js";
+import { S, definePage, onBus, go, isH2, switchTab } from "../app.js";
 import * as SC from "../../lib/scrl.js";
 import { boardUpdate, checkRelease } from "../board-release.js";
 
 const F = SC.FLAG;
 const board = () => (isH2() && S.link.connected ? S.link.board : null);
 const has = f => !!(board() && (board().flags & f));
+// The bus carries 0x370 (Party CAN or Chassis CAN: the board cannot tell them apart). The board runs Torque Ack
+// only. Scroll Ack and the car features are off.
+export const torqueBus = () => has(F.TORQUE_BUS);
+// The bus class changes at the first 0x370 after a connect, and with another board. Every open dialog and sub-page
+// was made for the other class: cancel the dialogs and show the Car tab. A board event always has the flags of a
+// Status read, so a board that restarts (a firmware update) and comes back on the same bus changes nothing here.
+let knownTq = false;
+onBus("board", () => {
+  const tq = torqueBus();
+  if (tq === knownTq) return;
+  knownTq = tq;
+  closeDialogs();
+  switchTab("status");
+});
+// The Car and Settings tabs show this card in place of their rows on such a bus. It opens the Board page, where the switch is.
+export const torqueOnlyCard = id => h("div", { class: "card span", "data-id": id }, h("button", { class: "li first", type: "button", onclick: () => go("board") },
+  h("span", { class: "chip" }, icon("steering-wheel", 24)),
+  h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, L("Torque Ack only", "仅扭矩应答"))),
+    h("div", { class: "li-sub" }, L("This bus carries 0x370, so it is not Vehicle CAN. Scroll Ack and the car features are off here. Open the Board page", "此总线上有0x370，不是车辆CAN。免打扰和车辆功能在此停用。打开模块页面"))),
+  h("span", { class: "chev" }, icon("chevron-right", 18))));
 const mmss = s => `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
 
 async function run(fn, okText) {
@@ -21,10 +41,15 @@ async function confirmImage() {
   toast(ok ? L("The new image is confirmed.", "新固件已确认。") : L("The board did not confirm the image.", "模块未确认固件。"), ok ? "ok" : "bad", 3000);
 }
 async function releaseLock() {
-  if (!(await confirmBox({
+  const B = board(), tq = torqueBus();
+  if (!(await confirmBox(tq ? {
+    en: "Release the bus-off lock? The board goes back to Active. This bus carries 0x370: the board sends 0x370 frames on it when Torque Ack is on. The next bus-off locks it again. Check the wiring first.",
+    zh: "解除总线关闭锁定吗？模块将恢复为主动模式。此总线上有0x370：扭矩应答开启时，模块将在此发送0x370帧。下次总线关闭会再次锁定。请先检查接线。",
+  } : {
     en: "Release the bus-off lock? The board goes back to Active and sends on Vehicle CAN again. The next bus-off locks it again. Check the wiring first.",
     zh: "解除总线关闭锁定吗？模块将恢复为主动模式并再次向车辆CAN发送。下次总线关闭会再次锁定。请先检查接线。",
   }, L("Bus-off lock", "总线关闭锁定"), L("Release", "解除"), { focusCancel: true }))) return;
+  if (board() !== B || torqueBus() !== tq) return;
   await run(() => S.link.writeSettings({ op_mode: 1 }), L("Released", "已解除"));
 }
 
@@ -47,7 +72,10 @@ function warnings() {
     list.push(["lock", "bad", L(`The board had ${st.busOff} bus-off events and locked itself to Listen-Only. Check the wiring before you release the lock.`,
       `模块发生了${st.busOff}次总线关闭，已锁定为只听模式。解除前请检查接线。`), L("Release lock", "解除锁定"), releaseLock]);
   }
-  if (has(F.WRONG_BUS)) list.push(["wrongbus", "bad", L("This bus carries 0x370, so it is not Vehicle CAN. The board does not send on it.", "此总线上有0x370，不是车辆CAN。模块不会在此发送。")]);
+  if (has(F.TORQUE_BUS)) {
+    list.push(["torquebus", "", L("This bus carries 0x370, so it is not Vehicle CAN. Party CAN and Chassis CAN have this frame, and the board cannot tell them apart. The board runs only Torque Ack here. Scroll Ack and the car features are off until the board is on Vehicle CAN and restarts.",
+      "此总线上有0x370，不是车辆CAN。Party CAN和底盘CAN都有此帧，模块无法区分。模块在此只运行扭矩应答。免打扰和车辆功能已停用，直到模块接回车辆CAN并重启。")]);
+  } else if (has(F.WRONG_BUS)) list.push(["wrongbus", "bad", L("This bus carries 0x370, so it is not Vehicle CAN. The board does not send on it.", "此总线上有0x370，不是车辆CAN。模块不会在此发送。")]);
   if (B.info && SC.boardListenOnly(B.info)) {
     list.push(["listenonly", "", L("This is the listen-only build. It never sends, whatever the mode says. To send, flash the esp32-generic-twai build.",
       "这是只听版本固件，无论模式如何都不会发送。如需发送，请刷写 esp32-generic-twai 版本。")]);
@@ -121,11 +149,40 @@ definePage("board", () => {
   };
 
   async function setOpMode(active) {
-    if (active && !(await confirmBox({
+    const B = board(), tq = torqueBus();
+    if (active && !(await confirmBox(tq ? {
+      en: "Go to Active? This bus carries 0x370. The board sends 0x370 frames on it when Torque Ack is on.",
+      zh: "切换到主动模式吗？此总线上有0x370。扭矩应答开启时，模块将在此发送0x370帧。",
+    } : {
       en: "Go to Active? The board will send frames on Vehicle CAN.",
       zh: "切换到主动模式吗？模块将向车辆CAN发送数据。",
     }, L("Mode", "模式"), L("Go to Active", "切换到主动"), { focusCancel: true }))) { draw(); return; }
+    // The dialog named one kind of bus. If the board or its bus changed while it was open, do nothing.
+    if (board() !== B || torqueBus() !== tq) { draw(); return; }
     await run(() => S.link.writeSettings({ op_mode: active ? 1 : 0 }), L("Saved", "已保存"));
+    draw();
+  }
+
+  // Torque Ack: the first switch-on has a confirm. A 0x370 echo faulted a car (see the firmware README).
+  async function setTorque(on) {
+    const B = board();
+    if (on && !(await confirmBox({
+      en: "Turn Torque Ack on? When the car shows a hands-on prompt, the board sends changed copies of the steering frame 0x370. On one car such frames turned traction control and stability control off until the car slept. Torque Ack is not tested on a car. The board cannot tell Party CAN from Chassis CAN: connect it to Party CAN only.",
+      zh: "开启扭矩应答吗？车辆显示手扶提示时，模块会发送修改后的转向帧0x370。曾有车辆因此类帧导致牵引力控制和车身稳定控制关闭，直到车辆休眠。扭矩应答尚未在车上测试。模块无法区分Party CAN和底盘CAN：只能接到Party CAN。",
+    }, L("Torque Ack", "扭矩应答"), L("Turn on", "开启"), { focusCancel: true }))) { draw(); return; }
+    // The dialog was open for some time: the same board, on the same kind of bus, must still be there.
+    if (board() !== B || !torqueBus()) { draw(); return; }
+    const want = on ? 1 : 0;
+    let held = null;
+    try { held = (await S.link.writeSettings({ torque: want })).torque; }
+    catch (e) {
+      // The write can be in the board although the read after it failed. Read again before the page shows a state.
+      held = await S.link.refresh().then(() => (board() === B ? B.settings.torque : null), () => null);
+    }
+    tqUnknown = held !== 0 && held !== 1;
+    if (tqUnknown) toast(L("Not confirmed: the app could not read the switch back. Connect again and check it.", "未确认：无法读回开关状态。请重新连接后检查。"), "bad", 4000);
+    else if (held === want) toast(L("Saved", "已保存"), "ok");
+    else toast(L("The board did not take it.", "模块未接受。"), "bad", 3500);
     draw();
   }
 
@@ -183,6 +240,8 @@ definePage("board", () => {
       return;
     }
     el.className = "page cols";
+    const tq = torqueBus();
+    builtTq = tq;
     refs.banner = h("div", { class: "span", "data-id": "board-banner" });
     el.append(refs.banner);
 
@@ -191,14 +250,29 @@ definePage("board", () => {
     refs.opSub = h("div", { class: "li-sub" });
     el.append(grp(h("div", { class: "sec-label" }, L("Mode", "模式")), h("div", { class: "card" },
       h("div", { class: "li first" }, h("span", { class: "chip" }, icon("send", 22)),
-        h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, L("Send on Vehicle CAN", "向车辆CAN发送"))), refs.opSub), refs.opSw)),
-    h("p", { class: "sec-foot" }, L("Listen-Only: the board never sends. Active: the board sends scroll ticks when AP assist is on.", "只听模式：模块从不发送。主动模式：AP辅助开启时模块发送滚轮操作。"))));
+        h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, tq ? L("Send on this bus", "在此总线上发送") : L("Send on Vehicle CAN", "向车辆CAN发送"))), refs.opSub), refs.opSw)),
+    h("p", { class: "sec-foot" }, tq ? L("Listen-Only: the board never sends. Active: the board sends Torque Ack frames when its switch is on.", "只听模式：模块从不发送。主动模式：扭矩应答开启时模块发送其数据帧。")
+      : L("Listen-Only: the board never sends. Active: the board sends scroll ticks when AP assist is on.", "只听模式：模块从不发送。主动模式：AP辅助开启时模块发送滚轮操作。"))));
 
-    el.append(grp(h("div", { class: "sec-label" }, L("Live state", "实时状态")), h("div", { class: "card" },
+    if (tq) {
+      const canSwitch = SC.hasTorque(board().settings);
+      refs.tqSw = toggle({ checked: null, label: L("Torque Ack", "扭矩应答"), onchange: v => setTorque(v) });
+      refs.tqSw.dataset.id = "board-torque";
+      el.append(grp(h("div", { class: "sec-label" }, L("Torque Ack", "扭矩应答")), h("div", { class: "card", "data-id": "board-torque-card" },
+        canSwitch ? h("div", { class: "li first" }, h("span", { class: "chip" }, icon("steering-wheel", 22)),
+          h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, L("Answer the hands-on prompt", "应答手扶提示"))),
+            h("div", { class: "li-sub" }, L("Sends 0x370 with a small torque value, in bursts", "分段发送带小扭矩值的0x370"))), refs.tqSw) : null,
+        block("tqBlock", "Block", "阻止原因"), kv("tqProof", "Car frame check", "原车帧校验"), kv("tqAp", "AP per EPAS", "EPAS显示的AP"),
+        kv("hands", "Hands-on state", "手扶状态"), kv("das", "DAS age", "DAS数据延迟"), kv("tqSent", "Frames sent since power-on", "上电后已发出的帧")),
+      h("p", { class: "sec-foot" }, L("The board sends only after 25 car frames in a row had the checksum and the counter that it expects, only while EPAS and DAS report AP on and DAS shows a prompt (hands-on state 3 to 5), and never while the driver holds the wheel. A burst lasts at most 1.5 s, then the board sends nothing for 1.5 s. Torque Ack does not answer the cabin camera. It is not tested on a car.",
+        "仅当连续25个原车帧的校验和与计数器符合预期、EPAS和DAS均显示AP开启且DAS显示提示（手扶状态3至5）、驾驶员未握方向盘时，模块才发送。每段最长1.5秒，之后1.5秒内不发送。扭矩应答不能应对车内摄像头。尚未在车上测试。"))));
+    }
+
+    if (!tq) el.append(grp(h("div", { class: "sec-label" }, L("Live state", "实时状态")), h("div", { class: "card" },
       kv("phase", "Phase", "阶段", false), block("block", "Block", "阻止原因"), kv("ap", "AP state", "AP状态", false), kv("hands", "Hands-on state", "手扶状态"),
       kv("sent", "Ticks sent", "已拨动次数"), kv("aborted", "Pairs aborted", "中止的组数"), kv("native", "Native frame age", "原车帧延迟"), kv("das", "DAS age", "DAS数据延迟"))));
 
-    el.append(grp(h("div", { class: "sec-label" }, L("Exact times", "精确时间")), h("div", { class: "card" },
+    if (!tq) el.append(grp(h("div", { class: "sec-label" }, L("Exact times", "精确时间")), h("div", { class: "card" },
       [["delay_ms", "Prompt delay", "提示延时"], ["gap_ms", "Tick gap", "加减间隔"], ["interval_ms", "Timer interval", "定时间隔"]].map(([key, en, zh], i) => {
         refs[key] = h("span", { class: "val" }, "—");
         return h("button", { class: "li" + (i === 0 ? " first" : ""), type: "button", "data-id": `board-${key}`, onclick: () => editMs(key, en, zh) },
@@ -208,8 +282,8 @@ definePage("board", () => {
 
     el.append(grp(h("div", { class: "sec-label" }, L("Counters", "计数器")), h("div", { class: "card" },
       kv("rxAll", "Frames received", "收到的帧"), kv("rx3c2", "0x3C2 switch status", "0x3C2 按键状态"), kv("rx39b", "0x39B DAS status", "0x39B DAS状态"),
-      kv("rx370", "0x370 EPAS (must stay 0)", "0x370 EPAS（应为0）"), kv("rx257", "0x257 speed", "0x257 车速"), kv("rx318", "0x318 car state", "0x318 车辆状态"),
-      kv("rxDrop", "Frames dropped", "丢弃的帧"), kv("txOk", "Ticks on the bus", "已发出的操作"), kv("txFail", "Ticks failed", "失败的操作"),
+      tq ? kv("rx370", "0x370 EPAS", "0x370 EPAS") : kv("rx370", "0x370 EPAS (must stay 0)", "0x370 EPAS（应为0）"), kv("rx257", "0x257 speed", "0x257 车速"), kv("rx318", "0x318 car state", "0x318 车辆状态"),
+      kv("rxDrop", "Frames dropped", "丢弃的帧"), tq ? kv("txOk", "Frames on the bus", "已发出的帧") : kv("txOk", "Ticks on the bus", "已发出的操作"), tq ? kv("txFail", "Frames failed", "失败的帧") : kv("txFail", "Ticks failed", "失败的操作"),
       kv("txRef", "Sends refused", "被拒绝的发送"), kv("busOff", "Bus-off events", "总线关闭次数"), kv("rxPin", "CAN RX pin", "CAN接收引脚"),
       kv("uptime", "Uptime", "运行时间", false), kv("reset", "Reset reason", "复位原因", false), kv("power", "Power-on count", "上电次数"),
       action("counters", "rotate-ccw", "Reset counters", "计数器清零", null, null, resetCounters))));
@@ -227,6 +301,8 @@ definePage("board", () => {
     const B = board();
     if (!B || !B.status || !refs.banner) return;
     const st = B.status, lv = B.live;
+    // The first 0x370 after the connect changes the page: build it again.
+    if (torqueBus() !== builtTq) { build(); return; }
     boardBanner(refs.banner);
     refs.opSw.set(st.opMode === 1);
     // The listen-only build cannot send: Active is locked. A stored Active can still be turned off.
@@ -250,6 +326,18 @@ definePage("board", () => {
     set("native", age(lv ? lv.nativeAge : st.nativeAge));
     set("das", age(lv ? lv.dasAge : st.dasAge));
     for (const k of ["delay_ms", "gap_ms", "interval_ms"]) set(k, `${B.settings[k]} ms`);
+    if (refs.tqSw) {
+      refs.tqSw.set(tqUnknown ? null : B.settings.torque === 1);
+      // A build that never sends: the switch can go off, not on.
+      refs.tqSw.disabled = never && B.settings.torque !== 1;
+    }
+    if (refs.tqBlock) {
+      const tb = SC.torqueBlock(B.flags);
+      refs.tqBlock.textContent = SC.TORQUE_BLOCK_TEXT[tb] || "—"; refs.tqBlockCode.textContent = tb;
+      set("tqProof", has(F.TORQUE_PROVEN) ? L("checksum and counter fit", "校验和与计数器相符") : L("not passed", "未通过"));
+      set("tqAp", has(F.TORQUE_AP) ? L("on", "开启") : L("off", "关闭"));
+      set("tqSent", st.tx.ok);
+    }
     set("rxAll", st.rx.all); set("rx3c2", st.rx.x3c2); set("rx39b", st.rx.x39b); set("rx370", st.rx.x370); set("rx257", st.rx.x257);
     set("rx318", st.rx.x318); set("rxDrop", st.rx.dropped); set("txOk", st.tx.ok); set("txFail", st.tx.failed); set("txRef", st.tx.refused);
     set("busOff", st.busOff); set("rxPin", st.rxPin >= 0 ? `GPIO${st.rxPin}` : "—");
@@ -257,6 +345,8 @@ definePage("board", () => {
   }
 
   const offs = [];
+  let builtTq = false;
+  let tqUnknown = false; // a write of the Torque Ack switch whose result the app could not read back
   build();
   return {
     el, title: { en: "Board", zh: "模块" },
