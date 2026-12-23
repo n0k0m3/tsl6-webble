@@ -16,7 +16,26 @@ const OPTIONAL = ["capture", "tsl6"];
 // SCRL_FLAG_* in scrl_status.h. The Live record carries only the low byte.
 const FLAG = { TX_ALLOWED: 1 << 0, TIMER_ARMED: 1 << 1, ACTIVE: 1 << 2, WRONG_BUS: 1 << 3, OTA_BLIND: 1 << 4,
   ENABLED: 1 << 5, BUS_OFF_LOCK: 1 << 6, BLE_OTA: 1 << 7, AUTOPARK: 1 << 8, TESLA_OTA: 1 << 9, HW4_SEEN: 1 << 10,
-  IMAGE_PENDING: 1 << 11, PINS_CHECKED: 1 << 12, PAIRING_OPEN: 1 << 13, CAN_RUNNING: 1 << 14, CAPTURE: 1 << 15 };
+  IMAGE_PENDING: 1 << 11, PINS_CHECKED: 1 << 12, PAIRING_OPEN: 1 << 13, CAN_RUNNING: 1 << 14, CAPTURE: 1 << 15,
+  TORQUE_BUS: 1 << 16, TORQUE_PROVEN: 1 << 17, TORQUE_AP: 1 << 18 };
+// Torque Ack (firmware scrl_torque.h): the board answers a hands-on prompt with a 0x370 frame, on a bus that carries
+// 0x370 (Party CAN). There it sends nothing else. Flag bits 19-22 hold ScrlTorqueBlock: why the last 0x370 got no echo.
+const TORQUE_BLOCKS = ["none", "disabled", "tx_denied", "bad_frame", "no_proof", "stale", "ap_off", "no_prompt", "driver_torque", "rest"];
+const TORQUE_BLOCK_TEXT = {
+  none: "The board gave an echo of the last 0x370 frame to its CAN controller.",
+  disabled: "Torque Ack is off.",
+  tx_denied: "A TX gate is closed: Listen-Only, Autopark, a Tesla update, the bus watch (after a start or a gap), an echo that is still in the CAN controller, or a CAN controller that cannot send echoes.",
+  bad_frame: "The last 0x370 frame of the car had a wrong length, checksum or counter, or the board lost frames.",
+  no_proof: "The board still checks the checksum and the counter of the car frames.",
+  stale: "The 0x370 frame was older than 25 ms, or had no receive time.",
+  ap_off: "EPAS or DAS does not report AP on.",
+  no_prompt: "No hands-on prompt, or no DAS state in the last second.",
+  driver_torque: "The driver holds the wheel.",
+  rest: "The 1.5 s rest after a burst runs.",
+};
+const torqueBlock = flags => TORQUE_BLOCKS[(flags >>> 19) & 15] || `code ${(flags >>> 19) & 15}`;
+// The board has the Torque Ack switch (its Settings JSON has "torque", 0 or 1).
+const hasTorque = settings => !!settings && Number.isInteger(settings.torque);
 // SCRL_CMD_* in scrl_ble.h.
 const CMD = { RESET_COUNTERS: 1, REBOOT: 2, FORGET_BONDS: 3, FACTORY_RESET: 4, CONFIRM_IMAGE: 5, SET_PASSKEY: 6,
   CAPTURE_START: 7, CAPTURE_STOP: 8, CAPTURE_MARK: 9 };
@@ -99,8 +118,8 @@ function parseStatus(text) {
   };
 }
 
-// Status carries all 16 flag bits. Live carries the low byte only: it must not clear bits 8 to 14.
-const mergeFlags = (full, liveLow) => ((full & 0xFF00) | (liveLow & 0xFF)) >>> 0;
+// Status carries every flag bit. Live carries the low byte only: it must not clear the bits above it.
+const mergeFlags = (full, liveLow) => ((full & ~0xFF) | (liveLow & 0xFF)) >>> 0;
 
 const SETTING_KEYS = ["enabled", "mode", "pattern", "delay_ms", "gap_ms", "interval_ms", "op_mode"];
 // Limits of firmware 0.3.1 and older. limitsFor(info) gives the limits of one board.
@@ -330,7 +349,7 @@ function uptimeText(s) {
 
 export {
   UUIDS, OPTIONAL, FLAG, CMD, isPasskey, passkeyCommand, OTA, OTA_ERR, OTA_ERR_TEXT, otaErrText, LIVE_LEN, STATUS_MAX,
-  PHASES, BLOCKS, BLOCK_TEXT, AP_STATES, RESET_REASONS, resetReasonName, parseLive, parseStatus, mergeFlags,
+  PHASES, BLOCKS, BLOCK_TEXT, TORQUE_BLOCKS, TORQUE_BLOCK_TEXT, torqueBlock, hasTorque, AP_STATES, RESET_REASONS, resetReasonName, parseLive, parseStatus, mergeFlags,
   SETTING_KEYS, LIMITS, intervalMax, limitsFor, parseSettings, settingsDiff, otaBegin, parseOtaEvent, mayWrite,
   FW_REPO, FW_SITE_LIVE, FW_SITE_PREVIEW, FW_LIVE_HOST, FW_SITES, fwSitesFor, releaseTag, releaseApiUrl, releasePageUrl, parseVersion, cmpVersion, otaTrial, assetSha, pickBuild, creditIsWhole, CHUNK_STEPS, nextChunk, platformChunk, otaWriteWithResponse, isAppleMobile, otaWriteMode, OTA_IOS_TEXT, IMG, checkImage, sha256, appendedHashOk, hex,
   uptimeText, BOARDS, CHIP_IDS, CAN_NAMES, boardOf, boardName, boardListenOnly,

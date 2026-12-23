@@ -449,6 +449,89 @@ await scenario("bus-off-lock", "mock=h2&lock", {}, async page => {
   await page.waitForFunction(() => !/bus-off/.test(document.querySelector("[data-id=board-banner]").textContent));
 });
 
+await scenario("torque-bus-gives-torque-ack-only", "mock=h2&torque", {}, async page => {
+  await page.click("[data-id=connect]");
+  await page.waitForSelector("[data-id=car-torquebus]", { timeout: 20000 });
+  assert.match(await text(page, "[data-id=board-banner]"), /runs only Torque Ack here/);
+  // Car tab: the vehicle card and one row that leads to the Board page. No AP assist switch, no car feature row.
+  assert.match(await text(page, "[data-id=car-torquebus]"), /Scroll Ack and the car features are off here/);
+  assert.equal(await page.locator("[data-id=sw-apAssist]").count(), 0);
+  assert.deepEqual(await ids(page, "[data-page=car] [data-row]", "data-row"), ["vehicleType"]);
+  // The vehicle card opens the Board page. Gauges and Battery read the car features engine, which does nothing here.
+  assert.equal(await page.locator("[data-id=open-gauges]").count(), 0);
+  assert.equal(await page.locator("[data-id=open-battery]").count(), 0);
+  assert.equal(await page.locator("[data-id=open-board]").count(), 1);
+  assert.match(await text(page, ".cl-tt"), /No function is on/);
+  // Settings tab: the mode card and one row that leads to the Board page. No Scroll Ack row, no car feature row.
+  await tab(page, "settings");
+  assert.match(await text(page, "[data-id=set-torquebus]"), /Scroll Ack and the car features are off here/);
+  assert.equal(await page.locator("[data-id=set-jj]").count(), 0);
+  assert.equal(await page.locator("[data-id=set-mianSwitch]").count(), 0);
+  // No tool of the car features engine: on this bus the board sends none of their frames.
+  for (const id of ["shortcuts", "blebtn", "rgb"]) assert.equal(await page.locator(`[data-id=tool-${id}]`).count(), 0, `no ${id} tool`);
+  await tab(page, "me");
+  for (const id of ["debug", "service", "backup", "blehost"]) assert.equal(await page.locator(`[data-id=tool-${id}]`).count(), 0, `no ${id} tool`);
+  for (const id of ["board", "boardfw", "capture", "log"]) assert.equal(await page.locator(`[data-id=tool-${id}]`).count(), 1, `${id} tool stays`);
+  // Board page: the Torque Ack card, and no Scroll Ack live state or times.
+  await openTool(page, "board");
+  await page.waitForSelector("[data-id=board-torque-card]");
+  assert.equal(await page.locator("[data-page=board] [data-row=sent]").count(), 0);
+  assert.equal(await page.locator("[data-id=board-delay_ms]").count(), 0);
+  assert.match(await kv(page, "tqBlock"), /Torque Ack is off/);
+  assert.match(await kv(page, "tqProof"), /checksum and counter fit/);
+  assert.equal(await kv(page, "tqSent"), "0");
+  // The switch asks first. Cancel keeps it off.
+  await page.click("[data-id=board-torque]");
+  assert.match(await text(page, ".dlg"), /traction control and stability control off/);
+  assert.match(await text(page, ".dlg"), /cannot tell Party CAN from Chassis CAN/);
+  await page.click(".dlg-btn:not(.primary)");
+  await page.waitForSelector(".dlg", { state: "detached" });
+  assert.match(await kv(page, "tqBlock"), /Torque Ack is off/);
+  await page.click("[data-id=board-torque]");
+  await dlgOk(page);
+  await toastIs(page, /Saved/);
+  await page.waitForFunction(() => /No hands-on prompt/.test(document.querySelector("[data-page=board] [data-row=tqBlock] .kv").textContent), null, { timeout: 5000 });
+  // The switch shows what the board holds, and the Car tab names the one function that is on.
+  assert.equal(await page.getAttribute("[data-id=board-torque]", "aria-checked"), "true");
+  await tab(page, "status");
+  assert.match(await text(page, ".cl-tt"), /Torque Ack/);
+  // Off needs no confirm.
+  await page.click("[data-id=open-board]");
+  await page.waitForSelector("[data-id=board-torque-card]");
+  await page.click("[data-id=board-torque]");
+  await page.waitForFunction(() => document.querySelector("[data-id=board-torque]").getAttribute("aria-checked") === "false");
+  assert.equal(await page.locator(".dlg").count(), 0);
+});
+
+// The first 0x370 comes some seconds after the connect. A dialog that was opened for Vehicle CAN must not act on
+// the other bus: the app cancels it and shows the Car tab in the Torque Ack layout.
+await scenario("torque-bus-found-late-cancels-an-open-dialog", "mock=h2&torque&torquelate=6&lo", {}, async page => {
+  await connect(page);
+  await board(page);
+  assert.equal(await page.getAttribute("[data-id=board-op]", "aria-checked"), "false");
+  await page.click("[data-id=board-op]");
+  assert.match(await text(page, ".dlg"), /send frames on Vehicle CAN/);
+  await page.waitForSelector("[data-id=car-torquebus]", { timeout: 15000 });
+  assert.equal(await page.locator(".dlg").count(), 0, "the dialog is gone");
+  assert.equal(await page.locator("[data-id=sw-apAssist]").count(), 0);
+  await page.click("[data-id=open-board]");
+  await page.waitForSelector("[data-id=board-torque-card]");
+  assert.equal(await page.getAttribute("[data-id=board-op]", "aria-checked"), "false", "the board is still in Listen-Only");
+  // The confirm now names this bus.
+  await page.click("[data-id=board-op]");
+  assert.match(await text(page, ".dlg"), /This bus carries 0x370/);
+  await page.click(".dlg-btn:not(.primary)");
+});
+
+await scenario("torque-ack-cannot-go-on-in-the-listen-only-build", "mock=h2&torque&lo&board=esp32-generic-twai-sniffer", {}, async page => {
+  await page.click("[data-id=connect]");
+  await page.waitForSelector("[data-id=car-torquebus]", { timeout: 20000 });
+  await page.click("[data-id=open-board]");
+  await page.waitForSelector("[data-id=board-torque-card]");
+  assert.equal(await page.isDisabled("[data-id=board-torque]"), true, "the switch cannot go on");
+  assert.equal(await page.isDisabled("[data-id=board-op]"), true, "Active is locked");
+});
+
 await scenario("unconfirmed-image-on-the-landing-tab", "mock=h2&pending", {}, async page => {
   await connect(page);
   assert.match(await text(page, "[data-id=board-banner]"), /goes back to the old image in (10 min 00|9 min \d\d) s/);

@@ -79,10 +79,14 @@ export function toast(text, kind = "", ms = 1800) {
 
 // ---------------------------------------------------------------- dialogs
 // Returns a promise. buttons: [{label, value, kind}]. Content: string, {en, zh} or Node.
+// The close functions of the dialogs that are open. closeDialogs() cancels them all: each one resolves as Escape does.
+const openDialogs = new Set();
+export function closeDialogs() { for (const close of [...openDialogs]) close(null); }
 export function dialog({ title, body, buttons, wide = false, focusCancel = false }) {
   return new Promise(resolve => {
     const prev = document.activeElement;
-    const close = v => { back.remove(); document.removeEventListener("keydown", onKey); if (prev && prev.focus) prev.focus(); resolve(v); };
+    const close = v => { openDialogs.delete(close); back.remove(); document.removeEventListener("keydown", onKey); if (prev && prev.focus) prev.focus(); resolve(v); };
+    openDialogs.add(close);
     const onKey = e => { if (e.key === "Escape") close(null); };
     const content = typeof body === "function" ? body(close)
       : body instanceof Node ? body : h("p", { class: "dlg-text" }, typeof body === "object" ? L(body) : body);

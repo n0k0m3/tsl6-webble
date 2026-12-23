@@ -6,7 +6,7 @@ import { boardName, FLAG, boardListenOnly } from "../../lib/scrl.js";
 import { toolsShown } from "./tools.js";
 import { H2_TYPE, H2_TSL6_TYPE, h2Has, h2HasEngine, h2ShowsRow } from "../../lib/h2-menus.js";
 import { h2PromptDiag } from "../../lib/scrl-tsl6.js";
-import { boardBanner } from "./board.js";
+import { boardBanner, torqueBus, torqueOnlyCard } from "./board.js";
 import { WebLink } from "../ble.js";
 import {
   ROW_BY_ID, A7_HARD_GATED, A7_RELEASE, A2_RELEASE, decodeLiveState, switchCommand, memoryCommand, tapCommand,
@@ -56,6 +56,7 @@ definePage("status", () => {
   const held = new Set();
   let timer = 0, countdown = 0;
   const refs = {};
+  let builtTq = false; // the page was built for a bus with 0x370
   // Prompt build: while this tab shows and a prompt mode is set, stream B0 and show the patch state
   // (the B0 altitude bits carry it, see lib/tsl6-gauge.js promptDiag).
   let entered = false, streamOn = false, keepTimer = 0, diag = null, promptNow = null;
@@ -90,6 +91,8 @@ definePage("status", () => {
     const link = S.link;
     if (!isH2() || !link.board) return;
     const B = link.board;
+    // The first 0x370 after the connect changes the tab: build it again.
+    if (torqueBus() !== builtTq) { render(); return; }
     diag = h2PromptDiag(B.live, B.flags);
     if (refs.apSub && B.settings) {
       const s = B.settings, secs = ms => (ms / 1000).toString();
@@ -281,7 +284,7 @@ definePage("status", () => {
       // The car readouts. A board without the engine link has none: its button opens the Board page (state,
       // counters, board actions). The op-mode telltale also opens the Board page.
       h("div", { class: "cl-btns" },
-        isH2() && !h2HasEngine() ? h("button", { class: "cl-gauge", type: "button", "data-id": "open-board", onclick: () => go("board") }, icon("cpu", 18), h("span", null, L("Board", "模块")))
+        isH2() && (!h2HasEngine() || torqueBus()) ? h("button", { class: "cl-gauge", type: "button", "data-id": "open-board", onclick: () => go("board") }, icon("cpu", 18), h("span", null, L("Board", "模块")))
           : h("button", { class: "cl-gauge", type: "button", "data-id": "open-gauges", onclick: () => go("gauge") }, icon("gauge", 18), h("span", null, L("Gauges", "仪表盘"))),
         toolsShown(["battery"]).length ? h("button", { class: "cl-gauge", type: "button", "data-id": "open-battery", onclick: () => go("battery") }, icon("battery-medium", 18), h("span", null, L("Battery", "电池"))) : null));
     if (!isH2() || h2HasEngine()) pressable(vcard, { onlong: vehicleLongPress }); // long press: CAN1-3 state, as in the vendor app
@@ -289,6 +292,15 @@ definePage("status", () => {
     refs.banner = isH2() ? h("div", { class: "span", "data-id": "board-banner" }) : null;
     if (refs.banner) { el.append(refs.banner); boardBanner(refs.banner); }
     el.append(vcard);
+
+    // A bus with 0x370 (Party CAN): the board runs Torque Ack only. No row of this tab works there, so none shows.
+    builtTq = isH2() && torqueBus();
+    if (builtTq) {
+      for (const id of Object.keys(switches)) delete switches[id];
+      refs.apSub = null;
+      el.append(torqueOnlyCard("car-torquebus"));
+      return;
+    }
 
     // AP assist
     const ap = ROW_BY_ID.apAssist;
@@ -402,7 +414,10 @@ definePage("status", () => {
       });
       if (live.harnessUnplugged && shown(ROW_BY_ID.vehicleType)) refs.lanes.append(h("span", { class: "pill bad" }, L("Harness not plugged in", "线束未插好")));
       clear(refs.tt);
-      const lit = live.blank ? [] : Object.entries(switches).filter(([id]) => live.toggles[id] === true);
+      // A bus with 0x370: the only function is Torque Ack. Its switch is a board setting, not a TSL6 status bit.
+      const tqOn = builtTq && S.link.board.settings && S.link.board.settings.torque === 1;
+      const lit = builtTq ? (tqOn ? [["torque", { tone: "", ico: "steering-wheel", name: L("Torque Ack", "扭矩应答") }]] : [])
+        : live.blank ? [] : Object.entries(switches).filter(([id]) => live.toggles[id] === true);
       if (!lit.length) refs.tt.append(h("span", { class: "cl-none" }, L("No function is on", "没有开启的功能")));
       for (const [, s] of lit) refs.tt.append(h("span", { class: "tt " + s.tone }, icon(s.ico, 20), h("span", null, s.name)));
     }

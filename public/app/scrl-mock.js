@@ -8,6 +8,7 @@
 //   ?mock=h2&bad=settings   the Settings JSON has a number for "enabled"   ?mock=h2&bad=log   the Log subscribe fails
 //   ?mock=h2&nocap    firmware before 0.4.0: no Capture characteristic   ?mock=h2&capdrop=N   the link drops N s into a capture
 //   ?mock=h2&capdup   each capture packet arrives two times (seen with a real phone, 2026-11-20)
+//   ?mock=h2&torque   firmware 0.9.0 on a bus that carries 0x370: Torque Ack only   &torquelate=N   the first 0x370 comes N s after the connect
 //   ?mock=h2&notsl6   firmware before 0.5.0: no TSL6 engine ("tsl6" settings key, no TSL6 characteristic)
 //   ?mock=h2&noengine firmware 0.5.0: the "tsl6" settings key, but no TSL6 characteristic
 // The TSL6 characteristic (0.6.0) runs the mock TSL6 module of the app (mock.js), with the board ID as its UID14.
@@ -35,13 +36,17 @@ export class MockH2Transport {
     this.bluefy = q.has("bluefy");
     // TSL6 car features engine (firmware 0.5.0): its 28 settings bytes, factory value.
     if (!q.has("nofeat") && !q.has("notsl6")) this.settings.tsl6 = "0000ff010100000001010000" + "0".repeat(32);
+    // Torque Ack: the bus carries 0x370. The board reports the "torque" switch and sends nothing else.
+    this.torqueBus = q.has("torque");
+    if (this.torqueBus) this.settings.torque = 0;
+    this.torqueLate = Number(q.get("torquelate")) || 0;
     this.passkey = ""; this.refused = 0;
     this.lock = q.has("lock"); this.pending = q.has("pending"); this.authFails = q.has("pair") ? 3 : 0;
     this.cut = Number(q.get("cut")) || 0;
     this.board = SC.BOARDS[q.get("board")] ? q.get("board") : "nanoh2-minican";
     this.chip = SC.BOARDS[this.board].chip;
     this.can = q.get("can") || "twai";
-    this.boot = Date.now(); this.sent = 1284; this.fw = "0.1.0"; this.rx = 0; this.ota = null; this.lines = [];
+    this.boot = Date.now(); this.sent = this.torqueBus ? 0 : 1284; this.fw = this.torqueBus ? "0.9.0" : "0.1.0"; this.rx = 0; this.ota = null; this.lines = [];
     this.say("BOOT reset reason 1, power-on count 42");
     this.say("CAN  started Active");
     setInterval(() => this.tick(), 1000);
@@ -88,13 +93,18 @@ export class MockH2Transport {
     if (this.ota) f |= F.BLE_OTA;
     if (this.uptime() < 300) f |= F.PAIRING_OPEN;
     if (this.cap && this.cap.running) { f |= F.CAPTURE; f &= ~(F.ACTIVE | F.TX_ALLOWED | F.TIMER_ARMED); }
+    if (this.torqueBus && this.uptime() >= this.torqueLate) {
+      // Block: disabled (1), TX denied (2) or no prompt (7).
+      const block = !s.torque ? 1 : !(f & F.ACTIVE) ? 2 : 7;
+      f |= F.WRONG_BUS | F.TORQUE_BUS | F.TORQUE_PROVEN | F.TORQUE_AP | (block << 19);
+    }
     return f;
   }
   tick() {
     if (this.down) return;
     this.rx += 2000;
     const f = this.flags();
-    if ((f & SC.FLAG.TX_ALLOWED) && (f & SC.FLAG.ENABLED) && this.uptime() % 3 === 0) {
+    if (!this.torqueBus && (f & SC.FLAG.TX_ALLOWED) && (f & SC.FLAG.ENABLED) && this.uptime() % 3 === 0) {
       this.sent += 2;
       this.say("SCRL 0x3C2 left tick -1 (first) TX can0");
       this.say("SCRL 0x3C2 left tick +1 (second) TX can0");
@@ -112,7 +122,7 @@ export class MockH2Transport {
     const f = this.flags(), block = SC.BLOCKS[this.liveBytes()[1]];
     return `{"scroll_ack_sent_count":${this.sent},"scroll_ack_diag":{"phase":"Armed","block":"${block}","native_age_ms":1,` +
       `"das_age_ms":20,"das_ap_state":6,"das_hands_on":1,"vehicle_bus":"can0","tx_allowed":${!!(f & 1)},"pairs_aborted":0,` +
-      `"timer_armed":${!!(f & 2)}},"op":${this.settings.op_mode},"flags":${f},"rx":[${this.rx},${this.rx / 200},${this.rx / 40},0,` +
+      `"timer_armed":${!!(f & 2)}},"op":${this.settings.op_mode},"flags":${f},"rx":[${this.rx},${this.rx / 200},${this.rx / 40},${this.torqueBus ? this.rx / 8 : 0},` +
       `${this.rx / 20},${this.rx / 20},${this.rx / 10},0],"tx":[${this.sent},0,0],"boff":${this.lock ? 3 : 0},"rst":${this.pending ? 3 : 1},` +
       `"pwr":42,"up":${this.uptime()},"rxpin":2}`;
   }
@@ -182,6 +192,7 @@ export class MockH2Transport {
         if (!Number.isInteger(v) || v < 0 || v > max) throw new Error("GATT Error: value not allowed");
         s[k] = v; continue;
       }
+      if (k === "torque" && this.torqueBus) { if (v !== true && v !== false && v !== 0 && v !== 1) throw new Error("GATT Error: value not allowed"); s.torque = +v; continue; }
       if (!SC.SETTING_KEYS.includes(k)) throw new Error("GATT Error: value not allowed");
       if (k === "enabled") { if (v !== true && v !== false && v !== 0 && v !== 1) throw new Error("GATT Error: value not allowed"); s.enabled = !!v; continue; }
       if (!Number.isInteger(v) || v < 0 || (k === "op_mode" && v > 1)) throw new Error("GATT Error: value not allowed");
@@ -218,6 +229,7 @@ export class MockH2Transport {
     else if (b[0] === C.FORGET_BONDS) { this.say("BLE  bonds deleted"); setTimeout(() => this.drop(0), 100); }
     else if (b[0] === C.FACTORY_RESET) {
       this.settings = { enabled: false, mode: 0, pattern: 0, delay_ms: 600, gap_ms: 100, interval_ms: 2500, op_mode: 0 };
+      if (this.torqueBus) this.settings.torque = 0;
       for (const k of Object.keys(this.features)) this.settings[k] = k === "rand" ? 1 : 0;
       setTimeout(() => { this.boot = Date.now(); this.drop(1500); }, 300); }
     else if (b[0] === C.CONFIRM_IMAGE) { if (this.pending) { this.pending = false; this.say("UPD  image confirmed"); } }
