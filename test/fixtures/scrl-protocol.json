@@ -1,6 +1,6 @@
 {
  "about": "Protocol of the BLE board, from its firmware. Written by tools/scrl-fixture.mjs. Do not edit.",
- "firmware_commit": "35a1a09",
+ "firmware_commit": "a17ec66",
  "flags": {
   "TX_ALLOWED": 1,
   "TIMER_ARMED": 2,
@@ -17,7 +17,10 @@
   "PINS_CHECKED": 4096,
   "PAIRING_OPEN": 8192,
   "CAN_RUNNING": 16384,
-  "CAPTURE": 32768
+  "CAPTURE": 32768,
+  "TORQUE_BUS": 65536,
+  "TORQUE_PROVEN": 131072,
+  "TORQUE_AP": 262144
  },
  "cmd": {
   "RESET_COUNTERS": 1,
@@ -95,7 +98,7 @@
  "vectors": {
   "status_json": "{\"scroll_ack_sent_count\":16909060,\"scroll_ack_diag\":{\"phase\":\"SecondPending\",\"block\":\"gap\",\"native_age_ms\":2,\"das_age_ms\":40,\"das_ap_state\":6,\"das_hands_on\":3,\"vehicle_bus\":\"can0\",\"tx_allowed\":true,\"pairs_aborted\":7,\"timer_armed\":true},\"op\":1,\"flags\":1061,\"rx\":[1000,10,20,0,30,40,50,1],\"tx\":[8,2,3],\"boff\":1,\"rst\":1,\"pwr\":42,\"up\":3600,\"rxpin\":2}",
   "live_hex": "020e0603250403020107000200280000000000",
-  "big_status_json": "{\"scroll_ack_sent_count\":4294967295,\"scroll_ack_diag\":{\"phase\":\"EpisodeDone\",\"block\":\"das_hands_on\",\"native_age_ms\":4294967295,\"das_age_ms\":4294967295,\"das_ap_state\":255,\"das_hands_on\":255,\"vehicle_bus\":null,\"tx_allowed\":false,\"pairs_aborted\":4294967295,\"timer_armed\":false},\"op\":0,\"flags\":65535,\"rx\":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295],\"tx\":[4294967295,4294967295,4294967295],\"boff\":4294967295,\"rst\":15,\"pwr\":4294967295,\"up\":4294967295,\"rxpin\":-1}",
+  "big_status_json": "{\"scroll_ack_sent_count\":4294967295,\"scroll_ack_diag\":{\"phase\":\"EpisodeDone\",\"block\":\"das_hands_on\",\"native_age_ms\":4294967295,\"das_age_ms\":4294967295,\"das_ap_state\":255,\"das_hands_on\":255,\"vehicle_bus\":null,\"tx_allowed\":false,\"pairs_aborted\":4294967295,\"timer_armed\":false},\"op\":0,\"flags\":8388607,\"rx\":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295],\"tx\":[4294967295,4294967295,4294967295],\"boff\":4294967295,\"rst\":15,\"pwr\":4294967295,\"up\":4294967295,\"rxpin\":-1}",
   "big_live_hex": "0308ffffffffffffffffffffffffff00000000",
   "phases": [
    "Armed",
@@ -120,7 +123,7 @@
    "delay",
    "gap"
   ],
-  "default_settings_json": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+  "default_settings_json": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
   "limits": {
    "delay_max": 5000,
    "gap_max": 2000,
@@ -148,7 +151,7 @@
  },
  "writes": [
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":300}",
    "result": 0,
    "op_mode_named": false,
@@ -160,13 +163,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":600}",
    "result": 0,
    "op_mode_named": false,
@@ -178,13 +182,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":1000}",
    "result": 0,
    "op_mode_named": false,
@@ -196,13 +201,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":1500}",
    "result": 0,
    "op_mode_named": false,
@@ -214,13 +220,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":2000}",
    "result": 0,
    "op_mode_named": false,
@@ -232,13 +239,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":3000}",
    "result": 0,
    "op_mode_named": false,
@@ -250,13 +258,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":5000}",
    "result": 0,
    "op_mode_named": false,
@@ -268,13 +277,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":2500}",
    "result": 0,
    "op_mode_named": false,
@@ -286,13 +296,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":5000}",
    "result": 0,
    "op_mode_named": false,
@@ -304,13 +315,14 @@
     "gap_ms": 100,
     "interval_ms": 5000,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":7500}",
    "result": 0,
    "op_mode_named": false,
@@ -322,13 +334,14 @@
     "gap_ms": 100,
     "interval_ms": 7500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":10000}",
    "result": 0,
    "op_mode_named": false,
@@ -340,13 +353,14 @@
     "gap_ms": 100,
     "interval_ms": 10000,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":17500}",
    "result": 0,
    "op_mode_named": false,
@@ -358,13 +372,14 @@
     "gap_ms": 100,
     "interval_ms": 17500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":22500}",
    "result": 0,
    "op_mode_named": false,
@@ -376,13 +391,14 @@
     "gap_ms": 100,
     "interval_ms": 22500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":27500}",
    "result": 0,
    "op_mode_named": false,
@@ -394,13 +410,14 @@
     "gap_ms": 100,
     "interval_ms": 27500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":32500}",
    "result": 0,
    "op_mode_named": false,
@@ -412,13 +429,14 @@
     "gap_ms": 100,
     "interval_ms": 32500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":100}",
    "result": 0,
    "op_mode_named": false,
@@ -430,13 +448,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":200}",
    "result": 0,
    "op_mode_named": false,
@@ -448,13 +467,14 @@
     "gap_ms": 200,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":300}",
    "result": 0,
    "op_mode_named": false,
@@ -466,13 +486,14 @@
     "gap_ms": 300,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":400}",
    "result": 0,
    "op_mode_named": false,
@@ -484,13 +505,14 @@
     "gap_ms": 400,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":500}",
    "result": 0,
    "op_mode_named": false,
@@ -502,13 +524,14 @@
     "gap_ms": 500,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":600}",
    "result": 0,
    "op_mode_named": false,
@@ -520,13 +543,14 @@
     "gap_ms": 600,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":700}",
    "result": 0,
    "op_mode_named": false,
@@ -538,13 +562,14 @@
     "gap_ms": 700,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":800}",
    "result": 0,
    "op_mode_named": false,
@@ -556,13 +581,14 @@
     "gap_ms": 800,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":900}",
    "result": 0,
    "op_mode_named": false,
@@ -574,13 +600,14 @@
     "gap_ms": 900,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":1000}",
    "result": 0,
    "op_mode_named": false,
@@ -592,13 +619,14 @@
     "gap_ms": 1000,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":1500}",
    "result": 0,
    "op_mode_named": false,
@@ -610,13 +638,14 @@
     "gap_ms": 1500,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":2000}",
    "result": 0,
    "op_mode_named": false,
@@ -628,13 +657,14 @@
     "gap_ms": 2000,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -646,13 +676,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":1}",
    "result": 0,
    "op_mode_named": false,
@@ -664,13 +695,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":4}",
    "result": 0,
    "op_mode_named": false,
@@ -682,13 +714,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":5}",
    "result": 0,
    "op_mode_named": false,
@@ -700,13 +733,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"lr\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -718,13 +752,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"lr\":1}",
    "result": 0,
    "op_mode_named": false,
@@ -736,13 +771,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 1,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"lr\":2}",
    "result": 0,
    "op_mode_named": false,
@@ -754,13 +790,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 2,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"rand\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -772,13 +809,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 0,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"rand\":1}",
    "result": 0,
    "op_mode_named": false,
@@ -790,13 +828,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "result": 0,
    "op_mode_named": false,
@@ -808,13 +847,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"tsl6\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}",
    "result": 0,
    "op_mode_named": false,
@@ -826,13 +866,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"tsl6\":\"2000ff01010000000101000000000000000000000000000000000000\"}",
    "result": 0,
    "op_mode_named": false,
@@ -844,13 +885,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "2000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"enabled\":true}",
    "result": 0,
    "op_mode_named": false,
@@ -862,13 +904,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"enabled\":false}",
    "result": 0,
    "op_mode_named": false,
@@ -880,13 +923,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"op_mode\":1}",
    "result": 0,
    "op_mode_named": true,
@@ -898,13 +942,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"op_mode\":0}",
    "result": 0,
    "op_mode_named": true,
@@ -916,13 +961,52 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "write": "{\"torque\":1}",
+   "result": 0,
+   "op_mode_named": false,
+   "settings": {
+    "enabled": false,
+    "mode": 0,
+    "pattern": 0,
+    "delay_ms": 600,
+    "gap_ms": 100,
+    "interval_ms": 2500,
+    "op_mode": 0,
+    "torque": 1,
+    "lr": 0,
+    "rand": 1,
+    "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
+   }
+  },
+  {
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "write": "{\"torque\":0}",
+   "result": 0,
+   "op_mode_named": false,
+   "settings": {
+    "enabled": false,
+    "mode": 0,
+    "pattern": 0,
+    "delay_ms": 600,
+    "gap_ms": 100,
+    "interval_ms": 2500,
+    "op_mode": 0,
+    "torque": 0,
+    "lr": 0,
+    "rand": 1,
+    "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
+   }
+  },
+  {
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"delay_ms\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -934,13 +1018,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"delay_ms\":5000}",
    "result": 0,
    "op_mode_named": false,
@@ -952,13 +1037,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -970,13 +1056,14 @@
     "gap_ms": 0,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":2000}",
    "result": 0,
    "op_mode_named": false,
@@ -988,13 +1075,14 @@
     "gap_ms": 2000,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"interval_ms\":1000}",
    "result": 0,
    "op_mode_named": false,
@@ -1006,13 +1094,14 @@
     "gap_ms": 100,
     "interval_ms": 1000,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"interval_ms\":35000}",
    "result": 0,
    "op_mode_named": false,
@@ -1024,14 +1113,15 @@
     "gap_ms": 100,
     "interval_ms": 35000,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
-   "write": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "write": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"torque\":0,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "result": 0,
    "op_mode_named": true,
    "settings": {
@@ -1042,13 +1132,14 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":300}",
    "result": 0,
    "op_mode_named": false,
@@ -1060,13 +1151,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":600}",
    "result": 0,
    "op_mode_named": false,
@@ -1078,13 +1170,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":1000}",
    "result": 0,
    "op_mode_named": false,
@@ -1096,13 +1189,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":1500}",
    "result": 0,
    "op_mode_named": false,
@@ -1114,13 +1208,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":2000}",
    "result": 0,
    "op_mode_named": false,
@@ -1132,13 +1227,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":3000}",
    "result": 0,
    "op_mode_named": false,
@@ -1150,13 +1246,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":0,\"delay_ms\":5000}",
    "result": 0,
    "op_mode_named": false,
@@ -1168,13 +1265,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":2500}",
    "result": 0,
    "op_mode_named": false,
@@ -1186,13 +1284,14 @@
     "gap_ms": 137,
     "interval_ms": 2500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":5000}",
    "result": 0,
    "op_mode_named": false,
@@ -1204,13 +1303,14 @@
     "gap_ms": 137,
     "interval_ms": 5000,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":7500}",
    "result": 0,
    "op_mode_named": false,
@@ -1222,13 +1322,14 @@
     "gap_ms": 137,
     "interval_ms": 7500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":10000}",
    "result": 0,
    "op_mode_named": false,
@@ -1240,13 +1341,14 @@
     "gap_ms": 137,
     "interval_ms": 10000,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":17500}",
    "result": 0,
    "op_mode_named": false,
@@ -1258,13 +1360,14 @@
     "gap_ms": 137,
     "interval_ms": 17500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":22500}",
    "result": 0,
    "op_mode_named": false,
@@ -1276,13 +1379,14 @@
     "gap_ms": 137,
     "interval_ms": 22500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":27500}",
    "result": 0,
    "op_mode_named": false,
@@ -1294,13 +1398,14 @@
     "gap_ms": 137,
     "interval_ms": 27500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"mode\":1,\"interval_ms\":32500}",
    "result": 0,
    "op_mode_named": false,
@@ -1312,13 +1417,14 @@
     "gap_ms": 137,
     "interval_ms": 32500,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":100}",
    "result": 0,
    "op_mode_named": false,
@@ -1330,13 +1436,14 @@
     "gap_ms": 100,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":200}",
    "result": 0,
    "op_mode_named": false,
@@ -1348,13 +1455,14 @@
     "gap_ms": 200,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":300}",
    "result": 0,
    "op_mode_named": false,
@@ -1366,13 +1474,14 @@
     "gap_ms": 300,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":400}",
    "result": 0,
    "op_mode_named": false,
@@ -1384,13 +1493,14 @@
     "gap_ms": 400,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":500}",
    "result": 0,
    "op_mode_named": false,
@@ -1402,13 +1512,14 @@
     "gap_ms": 500,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":600}",
    "result": 0,
    "op_mode_named": false,
@@ -1420,13 +1531,14 @@
     "gap_ms": 600,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":700}",
    "result": 0,
    "op_mode_named": false,
@@ -1438,13 +1550,14 @@
     "gap_ms": 700,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":800}",
    "result": 0,
    "op_mode_named": false,
@@ -1456,13 +1569,14 @@
     "gap_ms": 800,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":900}",
    "result": 0,
    "op_mode_named": false,
@@ -1474,13 +1588,14 @@
     "gap_ms": 900,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":1000}",
    "result": 0,
    "op_mode_named": false,
@@ -1492,13 +1607,14 @@
     "gap_ms": 1000,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":1500}",
    "result": 0,
    "op_mode_named": false,
@@ -1510,13 +1626,14 @@
     "gap_ms": 1500,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":2000}",
    "result": 0,
    "op_mode_named": false,
@@ -1528,13 +1645,14 @@
     "gap_ms": 2000,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -1546,13 +1664,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":1}",
    "result": 0,
    "op_mode_named": false,
@@ -1564,13 +1683,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":4}",
    "result": 0,
    "op_mode_named": false,
@@ -1582,13 +1702,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"pattern\":5}",
    "result": 0,
    "op_mode_named": false,
@@ -1600,13 +1721,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"lr\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -1618,13 +1740,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"lr\":1}",
    "result": 0,
    "op_mode_named": false,
@@ -1636,13 +1759,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 1,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"lr\":2}",
    "result": 0,
    "op_mode_named": false,
@@ -1654,13 +1778,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 2,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"rand\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -1672,13 +1797,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 0,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"rand\":1}",
    "result": 0,
    "op_mode_named": false,
@@ -1690,13 +1816,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "result": 0,
    "op_mode_named": false,
@@ -1708,13 +1835,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"tsl6\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"}",
    "result": 0,
    "op_mode_named": false,
@@ -1726,13 +1854,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"tsl6\":\"2000ff01010000000101000000000000000000000000000000000000\"}",
    "result": 0,
    "op_mode_named": false,
@@ -1744,13 +1873,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "2000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"enabled\":true}",
    "result": 0,
    "op_mode_named": false,
@@ -1762,13 +1892,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"enabled\":false}",
    "result": 0,
    "op_mode_named": false,
@@ -1780,13 +1911,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"op_mode\":1}",
    "result": 0,
    "op_mode_named": true,
@@ -1798,13 +1930,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"op_mode\":0}",
    "result": 0,
    "op_mode_named": true,
@@ -1816,13 +1949,52 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "write": "{\"torque\":1}",
+   "result": 0,
+   "op_mode_named": false,
+   "settings": {
+    "enabled": true,
+    "mode": 1,
+    "pattern": 2,
+    "delay_ms": 1234,
+    "gap_ms": 137,
+    "interval_ms": 3333,
+    "op_mode": 1,
+    "torque": 1,
+    "lr": 0,
+    "rand": 1,
+    "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
+   }
+  },
+  {
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "write": "{\"torque\":0}",
+   "result": 0,
+   "op_mode_named": false,
+   "settings": {
+    "enabled": true,
+    "mode": 1,
+    "pattern": 2,
+    "delay_ms": 1234,
+    "gap_ms": 137,
+    "interval_ms": 3333,
+    "op_mode": 1,
+    "torque": 0,
+    "lr": 0,
+    "rand": 1,
+    "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
+   }
+  },
+  {
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"delay_ms\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -1834,13 +2006,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"delay_ms\":5000}",
    "result": 0,
    "op_mode_named": false,
@@ -1852,13 +2025,14 @@
     "gap_ms": 137,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":0}",
    "result": 0,
    "op_mode_named": false,
@@ -1870,13 +2044,14 @@
     "gap_ms": 0,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"gap_ms\":2000}",
    "result": 0,
    "op_mode_named": false,
@@ -1888,13 +2063,14 @@
     "gap_ms": 2000,
     "interval_ms": 3333,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"interval_ms\":1000}",
    "result": 0,
    "op_mode_named": false,
@@ -1906,13 +2082,14 @@
     "gap_ms": 137,
     "interval_ms": 1000,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "write": "{\"interval_ms\":35000}",
    "result": 0,
    "op_mode_named": false,
@@ -1924,14 +2101,15 @@
     "gap_ms": 137,
     "interval_ms": 35000,
     "op_mode": 1,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
    }
   },
   {
-   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
-   "write": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "current": "{\"enabled\":true,\"mode\":1,\"pattern\":2,\"delay_ms\":1234,\"gap_ms\":137,\"interval_ms\":3333,\"op_mode\":1,\"torque\":0,\"lr\":0,\"rand\":1,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
+   "write": "{\"enabled\":false,\"mode\":0,\"pattern\":0,\"delay_ms\":600,\"gap_ms\":100,\"interval_ms\":2500,\"op_mode\":0,\"lr\":0,\"rand\":1,\"torque\":0,\"tsl6\":\"0000ff01010000000101000000000000000000000000000000000000\"}",
    "result": 0,
    "op_mode_named": true,
    "settings": {
@@ -1942,6 +2120,7 @@
     "gap_ms": 100,
     "interval_ms": 2500,
     "op_mode": 0,
+    "torque": 0,
     "lr": 0,
     "rand": 1,
     "tsl6": "0000ff01010000000101000000000000000000000000000000000000"
