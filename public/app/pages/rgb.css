@@ -30,7 +30,9 @@ button.rgb-name { cursor: pointer; text-align: left; }
 /* colour wheel */
 .cw { display: grid; justify-items: center; gap: 12px; }
 .cw-wrap { position: relative; width: 240px; height: 240px; touch-action: none; }
-.cw-wrap canvas { width: 240px; height: 240px; display: block; cursor: crosshair; border-radius: 50%; }
+/* hue 0 (red) at the top, clockwise; saturation grows from the centre */
+.cw-wheel { width: 240px; height: 240px; cursor: crosshair; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0)), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
 .cw-dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; }
 .cw-row { display: flex; align-items: center; gap: 10px; }
 .cw-prev { width: 44px; height: 32px; border-radius: 6px; border: 1px solid var(--line); }

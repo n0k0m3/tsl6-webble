@@ -7,7 +7,7 @@ import { openFnPicker, fnLabel } from "../fnpicker.js";
 import {
   TYPE_RGB, TAB, TABS, TABLE_LEN, SLOT_COUNT, RULE0_NAME, optionsFor, rowsFor, canTry, rulesFromTable, encodeTable,
   buildRead, buildWrite, buildTry, buildClear, parseReply, echoMatches, newRule, moveRule, removeRule,
-  rgbToHex, hexToRgb, hsvToRgb, wheelColor,
+  rgbToHex, hexToRgb, wheelColor,
 } from "../../lib/tsl6-rgb.js";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -44,30 +44,15 @@ const pickTrigger = (rawGroups, value) => openFnPicker({ title: { en: "Select a 
 // ---------------------------------------------------------------- colour wheel
 // Hue/saturation wheel, brightness fixed at 255 (as the vendor). A tap gives the same RGB as wheelColor().
 function pickColor(start) {
-  const SIZE = 240;
   let rgb = start.slice();
-  const canvas = h("canvas", { width: SIZE * 2, height: SIZE * 2, "aria-label": L("Colour wheel", "颜色选择") });
+  const wheel = h("div", { class: "cw-wheel", role: "img", "aria-label": L("Colour wheel", "颜色选择") }); // drawn by rgb.css
   const dot = h("span", { class: "cw-dot", style: { display: "none" } });
   const prev = h("span", { class: "cw-prev" });
   const hex = h("input", { class: "text", maxlength: 7, value: rgbToHex(rgb), autocomplete: "off", spellcheck: "false", "aria-label": "Hex RRGGBB" });
   const show = () => { prev.style.background = "#" + rgbToHex(rgb); };
 
-  // Draw: hue 0 (red) at the top, clockwise; saturation grows from the centre.
-  const ctx = canvas.getContext("2d");
-  const n = canvas.width, r0 = n / 2;
-  const img = ctx.createImageData(n, n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const dx = x + 0.5 - r0, dy = r0 - (y + 0.5), d = Math.hypot(dx, dy);
-    if (d > r0) continue;
-    const hue = ((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360;
-    const c = hsvToRgb(hue, (d / r0) * 255, 255);
-    const i = (y * n + x) * 4;
-    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-
   const pick = e => {
-    const b = canvas.getBoundingClientRect();
+    const b = wheel.getBoundingClientRect();
     const dx = e.clientX - b.left, dy = e.clientY - b.top;
     rgb = wheelColor(dx, dy, b.width).rgb;
     dot.style.display = "";
@@ -76,16 +61,16 @@ function pickColor(start) {
     show();
   };
   let down = false;
-  canvas.addEventListener("pointerdown", e => { down = true; try { canvas.setPointerCapture(e.pointerId); } catch { /* old browser */ } pick(e); });
-  canvas.addEventListener("pointermove", e => { if (down) pick(e); });
-  canvas.addEventListener("pointerup", () => { down = false; });
-  canvas.addEventListener("pointercancel", () => { down = false; });
+  wheel.addEventListener("pointerdown", e => { down = true; try { wheel.setPointerCapture(e.pointerId); } catch { /* old browser */ } pick(e); });
+  wheel.addEventListener("pointermove", e => { if (down) pick(e); });
+  wheel.addEventListener("pointerup", () => { down = false; });
+  wheel.addEventListener("pointercancel", () => { down = false; });
   hex.addEventListener("input", () => {
     try { rgb = hexToRgb(hex.value.trim()); dot.style.display = "none"; show(); } catch { /* wait for 6 digits */ }
   });
   show();
   const body = h("div", { class: "cw" },
-    h("div", { class: "cw-wrap" }, canvas, dot),
+    h("div", { class: "cw-wrap" }, wheel, dot),
     h("div", { class: "cw-row" }, prev, h("span", { class: "mono" }, "#"), hex),
     h("p", { class: "cw-note" }, L("Set the brightness in the Brightness row.", "亮度请在「亮度」一栏设置。")));
   return dialog({
