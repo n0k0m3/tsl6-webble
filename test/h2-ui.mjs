@@ -4,6 +4,7 @@
 //
 // Without PLAYWRIGHT_CORE the test looks for the package "playwright-core". Without it, the test skips.
 // The test serves public/ on 127.0.0.1 itself.
+// It runs 8 scenarios at the same time. JOBS=1 runs them one by one.
 //
 // Three groups:
 //   1. ?mock=h2: the app with the mock board.
@@ -57,8 +58,12 @@ const T2_CAN1 = image("scrl-ble-board", { board: "lilygo-t2can", chip: "esp32s3"
 const WAVESHARE = image("scrl-ble-board", { board: "waveshare-s3-can", chip: "esp32s3" });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, headless: true });
-const results = [];
-async function scenario(name, query, { init, allowErrors, ...opts }, fn) {
+// scenario() only adds to this list. The end of the file runs the list, some scenarios at the same time: each one has
+// its own browser context, and most of its time is a wait for a timer of the app or of the mock.
+const scenarios = [];
+const scenario = (...args) => { scenarios.push(args); };
+const JOBS = Number(process.env.JOBS) || 8;
+async function run(name, query, { init, allowErrors, ...opts }, fn) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, ...opts });
   const page = await ctx.newPage();
   if (init) await page.addInitScript(init[0], init[1]);
@@ -68,17 +73,18 @@ async function scenario(name, query, { init, allowErrors, ...opts }, fn) {
   const errors = [];
   page.on("pageerror", e => errors.push(`pageerror: ${e.message}`));
   page.on("console", m => { if (m.type() === "error" && !(allowErrors && allowErrors.test(m.text()))) errors.push(`console: ${m.text()}`); });
-  await page.goto(`${base}?${query}`);
-  await page.waitForSelector("#tabs .tab");
+  let result = `ok   ${name}`;
   try {
+    await page.goto(`${base}?${query}`);
+    await page.waitForSelector("#tabs .tab");
     await fn(page);
     assert.deepEqual(errors, []);
-    results.push(`ok   ${name}`);
   } catch (e) {
-    results.push(`FAIL ${name}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+    result = `FAIL ${name}: ${e.message.split("\n").slice(0, 3).join(" ")}`;
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `fail-${name}.png`), fullPage: true });
   }
   await ctx.close();
+  return result;
 }
 const text = (page, sel) => page.locator(sel).innerText();
 const ids = (page, sel, attr) => page.$$eval(sel, (els, a) => els.map(e => e.getAttribute(a)), attr);
@@ -966,6 +972,9 @@ await scenario("mock-tsl6-unchanged", "mock", {}, async page => {
   assert.equal(await page.isVisible(".sheet-help"), true, "the TSL6 keeps its help text");
 });
 
+const results = [];
+const next = scenarios.entries();
+await Promise.all(Array.from({ length: JOBS }, async () => { for (const [i, args] of next) results[i] = await run(...args); }));
 console.log(results.join("\n"));
 await browser.close();
 server.close();
