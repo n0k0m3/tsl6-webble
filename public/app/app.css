@@ -398,6 +398,7 @@ input.text:focus { outline: 2px solid var(--accent-ui); outline-offset: 0; borde
   .dlg-btn { flex: 1; }
 }
 pre.log { margin: 0; padding: 12px 14px; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 60vh; overflow: auto; }
+pre.log span { display: block; } /* a new line then lays out itself only */
 pre.log .ok { color: var(--ok); } pre.log .bad { color: var(--bad); } pre.log .warn { color: var(--warn); }
 
 @media (max-width: 380px) {

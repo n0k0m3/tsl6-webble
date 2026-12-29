@@ -8,11 +8,19 @@ definePage("log", () => {
   const pre = h("pre", { class: "log" });
   let paused = false;
 
+  const SHOWN = 600;
+  // The screen log hides the BLE password too, so a copied or shared screenshot does not show it.
+  const line = l => h("span", { class: l.cls }, `${fmtTime(l.t)} ${redactLine(l.msg)}`);
   function draw() {
     if (paused) return;
-    clear(pre);
-    // The screen log hides the BLE password too, so a copied or shared screenshot does not show it.
-    for (const l of S.logLines.slice(-600)) pre.append(h("span", { class: l.cls }, `${fmtTime(l.t)} ${redactLine(l.msg)}\n`));
+    clear(pre).append(...S.logLines.slice(-SHOWN).map(line));
+    pre.scrollTop = pre.scrollHeight;
+  }
+  // One "log" event is one new line. Add only that line: a full draw of 600 lines for each one blocks the page.
+  function addLine() {
+    if (paused) return;
+    pre.append(line(S.logLines.at(-1)));
+    if (pre.childElementCount > SHOWN) pre.firstChild.remove();
     pre.scrollTop = pre.scrollHeight;
   }
   // The capture hides the BLE password: status bytes 36-39, the A8 key, the A9 old/new keys and A3 bytes 36-39.
@@ -64,7 +72,7 @@ definePage("log", () => {
   return {
     el,
     title: { en: "Log and capture", zh: "日志与抓包" },
-    enter() { draw(); offs.push(onBus("log", draw)); },
+    enter() { draw(); offs.push(onBus("log", addLine)); },
     leave() { offs.splice(0).forEach(f => f()); },
   };
 });
