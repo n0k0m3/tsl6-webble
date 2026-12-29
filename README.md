@@ -205,6 +205,12 @@ The flash code (`public/lib/tsl6-flash.js`) has its own test. It needs no vendor
 node test/flash.mjs
 ```
 
+`public/index.html` lists every module that the app loads at start, so the browser asks for all of them at once. A test compares the list with the imports. After you add or remove a module, run it with `--write`:
+
+```sh
+node test/preload.mjs --write
+```
+
 To test the Firmware page without a module, open the app with `?mock`. The mock has a bootloader: `55 01` restarts it into boot mode, and `?mock&boot` starts in boot mode.
 
 The BLE board support has two tests:
