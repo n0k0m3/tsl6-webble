@@ -16,7 +16,51 @@ const OPTIONAL = ["capture", "tsl6"];
 // SCRL_FLAG_* in scrl_status.h. The Live record carries only the low byte.
 const FLAG = { TX_ALLOWED: 1 << 0, TIMER_ARMED: 1 << 1, ACTIVE: 1 << 2, WRONG_BUS: 1 << 3, OTA_BLIND: 1 << 4,
   ENABLED: 1 << 5, BUS_OFF_LOCK: 1 << 6, BLE_OTA: 1 << 7, AUTOPARK: 1 << 8, TESLA_OTA: 1 << 9, HW4_SEEN: 1 << 10,
-  IMAGE_PENDING: 1 << 11, PINS_CHECKED: 1 << 12, PAIRING_OPEN: 1 << 13, CAN_RUNNING: 1 << 14, CAPTURE: 1 << 15 };
+  IMAGE_PENDING: 1 << 11, PINS_CHECKED: 1 << 12, PAIRING_OPEN: 1 << 13, CAN_RUNNING: 1 << 14, CAPTURE: 1 << 15,
+  TORQUE_BUS: 1 << 16, TORQUE_PROVEN: 1 << 17, TORQUE_AP: 1 << 18 };
+// Torque Ack (firmware scrl_torque.h): the board answers a hands-on prompt with a 0x370 frame, on a bus that carries
+// 0x370 (Party CAN). There it sends nothing else. Flag bits 19-22 hold ScrlTorqueBlock: why the last 0x370 got no echo.
+const TORQUE_BLOCKS = ["none", "disabled", "tx_denied", "bad_frame", "no_proof", "stale", "ap_off", "no_prompt", "driver_torque", "rest"];
+const TORQUE_BLOCK_TEXT = {
+  none: "The board gave an echo of the last 0x370 frame to its CAN controller.",
+  disabled: "Torque Ack is off.",
+  tx_denied: "A TX gate is closed: Listen-Only, Autopark, a Tesla update, the bus watch (after a start or a gap), an echo that is still in the CAN controller, or a CAN controller that cannot send echoes.",
+  bad_frame: "The last 0x370 frame of the car had a wrong length, checksum or counter, or the board lost frames.",
+  no_proof: "The board still checks the checksum and the counter of the car frames.",
+  stale: "The 0x370 frame was too old (3 ms since firmware 0.9.1), or had no receive time.",
+  ap_off: "EPAS or DAS does not report AP on.",
+  no_prompt: "Nothing to answer now in this mode, or no DAS state in the last second.",
+  driver_torque: "The driver holds the wheel.",
+  rest: "The 1.5 s rest after a burst runs.",
+};
+const torqueBlock = flags => TORQUE_BLOCKS[(flags >>> 19) & 15] || `code ${(flags >>> 19) & 15}`;
+// The board has the Torque Ack setting (its Settings JSON has "torque").
+const hasTorque = settings => !!settings && Number.isInteger(settings.torque);
+// The Torque Ack modes: the value of "torque" (SCRL_TORQUE_MODE_* in the firmware, scrl_torque.h). Firmware 0.9.3
+// and later names its highest mode in the Info text ("tmodes"). An older board has the switch only: modes 0 and 1.
+// how: how the mode works, for the text under the list.
+const TORQUE_MODES = [
+  { en: "Off", zh: "关闭", how: ["The board sends nothing.", "模块不发送。"] },
+  { en: "Message only (0.9.0)", zh: "仅应答提示 (0.9.0)",
+    how: ["After the message shows, the board sends a small steering torque in bursts of 1.5 s until the message clears.",
+      "提示出现后，模块以每段1.5秒分段发送小的转向扭矩，直到提示消失。"] },
+  { en: "Message only (0.9.1)", zh: "仅应答提示 (0.9.1)",
+    how: ["As 0.9.0, with shorter bursts of 1.0 s and a tighter time limit for each frame.",
+      "同0.9.0，但每段缩短为1.0秒，且每帧的时间限制更严格。"] },
+  { en: "Early (0.9.2)", zh: "提前应答 (0.9.2)",
+    how: ["About 2 s after the car stops seeing your hands, the board sends up to 2 short bursts, so the message does not show. This repeats for as long as your hands are off.",
+      "车辆检测不到手约2秒后，模块最多发送2个短分段，使提示不出现。只要手未扶方向盘，就会一直重复。"] },
+  { en: "hypery EPAS-faithful", zh: "hypery EPAS仿真",
+    how: ["hypery's newer model, as hypery runs it: about 2 s after the car stops seeing your hands, it sends a slowly changing torque with no pause, until the car sees hands again.",
+      "hypery的新模型，与hypery的运行方式相同：车辆检测不到手约2秒后，持续发送缓慢变化的扭矩，不停顿，直到车辆再次检测到手。"] },
+  { en: "hypery standard", zh: "hypery 标准",
+    how: ["Always on. hypery's classic method, as hypery runs it: it sends a torque for each steering frame and marks hands as detected.",
+      "始终发送。hypery的经典方法，与hypery的运行方式相同：对每个转向帧发送扭矩并标记为已检测到手。"] },
+  { en: "hypery standard, bursts", zh: "hypery 标准，分段",
+    how: ["hypery's classic method with its burst option: 1 s on, then 1.5 s off, all the time.",
+      "hypery的经典方法加分段选项：发送1秒，停1.5秒，持续循环。"] },
+];
+const torqueModeMax = info => (info && Number.isInteger(info.tmodes) && info.tmodes >= 1 ? Math.min(info.tmodes, TORQUE_MODES.length - 1) : 1);
 // SCRL_CMD_* in scrl_ble.h.
 const CMD = { RESET_COUNTERS: 1, REBOOT: 2, FORGET_BONDS: 3, FACTORY_RESET: 4, CONFIRM_IMAGE: 5, SET_PASSKEY: 6,
   CAPTURE_START: 7, CAPTURE_STOP: 8, CAPTURE_MARK: 9 };
@@ -99,8 +143,8 @@ function parseStatus(text) {
   };
 }
 
-// Status carries all 16 flag bits. Live carries the low byte only: it must not clear bits 8 to 14.
-const mergeFlags = (full, liveLow) => ((full & 0xFF00) | (liveLow & 0xFF)) >>> 0;
+// Status carries every flag bit. Live carries the low byte only: it must not clear the bits above it.
+const mergeFlags = (full, liveLow) => ((full & ~0xFF) | (liveLow & 0xFF)) >>> 0;
 
 const SETTING_KEYS = ["enabled", "mode", "pattern", "delay_ms", "gap_ms", "interval_ms", "op_mode"];
 // Limits of firmware 0.3.1 and older. limitsFor(info) gives the limits of one board.
@@ -330,7 +374,7 @@ function uptimeText(s) {
 
 export {
   UUIDS, OPTIONAL, FLAG, CMD, isPasskey, passkeyCommand, OTA, OTA_ERR, OTA_ERR_TEXT, otaErrText, LIVE_LEN, STATUS_MAX,
-  PHASES, BLOCKS, BLOCK_TEXT, AP_STATES, RESET_REASONS, resetReasonName, parseLive, parseStatus, mergeFlags,
+  PHASES, BLOCKS, BLOCK_TEXT, TORQUE_BLOCKS, TORQUE_BLOCK_TEXT, torqueBlock, hasTorque, TORQUE_MODES, torqueModeMax, AP_STATES, RESET_REASONS, resetReasonName, parseLive, parseStatus, mergeFlags,
   SETTING_KEYS, LIMITS, intervalMax, limitsFor, parseSettings, settingsDiff, otaBegin, parseOtaEvent, mayWrite,
   FW_REPO, FW_SITE_LIVE, FW_SITE_PREVIEW, FW_LIVE_HOST, FW_SITES, fwSitesFor, releaseTag, releaseApiUrl, releasePageUrl, parseVersion, cmpVersion, otaTrial, assetSha, pickBuild, creditIsWhole, CHUNK_STEPS, nextChunk, platformChunk, otaWriteWithResponse, isAppleMobile, otaWriteMode, OTA_IOS_TEXT, IMG, checkImage, sha256, appendedHashOk, hex,
   uptimeText, BOARDS, CHIP_IDS, CAN_NAMES, boardOf, boardName, boardListenOnly,

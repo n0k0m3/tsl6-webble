@@ -146,7 +146,7 @@ export function h2SettingsWrite(base, payload) {
 // Board defaults for "Restore defaults": Scroll Ack off and Listen-Only, as after a factory reset. The bonds and
 // the passkey stay. settingsDiff() writes a ported feature only when the board has it.
 export const H2_DEFAULTS = Object.freeze({ enabled: false, mode: 0, pattern: 0, delay_ms: 600, gap_ms: 100, interval_ms: 2500, op_mode: 0,
-  lr: 0, rand: 1, tsl6: H2_TSL6_FACTORY });
+  lr: 0, rand: 1, torque: 0, tsl6: H2_TSL6_FACTORY });
 
 // Live prompt state for the Car tab, in the shape of promptDiag() in lib/tsl6-gauge.js (the TSL6 prompt build
 // sends it in the gauge stream). The board sends it in its Live record, so the page needs no gauge stream.

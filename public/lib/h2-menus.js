@@ -61,7 +61,12 @@ export const h2ShowsRow = r => !!r && (H2_ROWS.includes(r.id) || (boardEngine &&
 // car on CAN 0x679; the zone-link records need the TSL6 2.4 GHz radio, which the board does not have.
 export const H2_TOOLS = Object.freeze(["board", "boardfw", "capture", "log", "reset"]);
 export const H2_ENGINE_TOOLS = Object.freeze(["shortcuts", "blebtn", "rgb", "gauge", "battery", "backup", "blehost", "debug", "service"]);
-export const h2Tools = () => (boardEngine ? [...H2_TOOLS, ...H2_ENGINE_TOOLS] : [...H2_TOOLS]);
+// On a bus with 0x370 the board sends no car feature frame (firmware 0.9.0, Torque Ack). The engine tools would
+// only seem to work there, so the board then has its own tools only. The board link sets it from the status flags.
+let boardTorqueBus = false;
+export function h2SetTorqueBus(on) { boardTorqueBus = !!on; }
+export const h2TorqueBus = () => boardTorqueBus;
+export const h2Tools = () => (boardEngine && !boardTorqueBus ? [...H2_TOOLS, ...H2_ENGINE_TOOLS] : [...H2_TOOLS]);
 // Highest board value of a ported feature, or undefined for another field.
 export const h2FeatureMax = id => (H2_FEATURES.find(([k]) => k === id) || [])[1];
 // Every settings field of the connected board.

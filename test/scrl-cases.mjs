@@ -31,6 +31,8 @@ function writes(defaultsJson, limits) {
     out.push([current, '{"enabled":true}'], [current, '{"enabled":false}']);
     // Board page: op mode, and the limits of the exact times.
     out.push([current, '{"op_mode":1}'], [current, '{"op_mode":0}']);
+    // Board page: the Torque Ack switch (firmware 0.9.0).
+    if ("torque" in JSON.parse(defaultsJson)) out.push([current, '{"torque":1}'], [current, '{"torque":0}']);
     for (const key of ["delay_ms", "gap_ms", "interval_ms"]) for (const v of limits[key]) out.push([current, JSON.stringify({ [key]: v })]);
     // Tools: restore defaults (the link sends only the keys that differ; this is the largest write).
     out.push([current, JSON.stringify(H2_DEFAULTS)]);

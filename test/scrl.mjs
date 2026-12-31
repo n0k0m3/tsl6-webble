@@ -55,6 +55,7 @@ await test("parseStatus and parseLive read the output of the firmware packers", 
   assert.equal(SC.parseLive(fromHex(V.big_live_hex)).pairsAborted, 65535);
   assert.throws(() => SC.parseLive(fromHex(V.live_hex).subarray(0, 18)), /19/);
   assert.equal(SC.mergeFlags(0xFFFF, 0), 0xFF00, "a Live record does not clear the high flag bits");
+  assert.equal(SC.mergeFlags(0x7FFF00, 0x25), 0x7FFF25, "nor the Torque Ack bits 16 to 22");
 });
 
 await test("the firmware settings reader accepts each write that the app can send", () => {
@@ -190,9 +191,24 @@ M.h2SetBoardSettings(defaults);
 await test("the firmware reports the ported features, and the app knows each one", () => {
   assert.deepEqual(M.H2_FEATURES.map(([id]) => id).filter(id => id in defaults), M.H2_FEATURES.map(([id]) => id),
     "every app feature is in the firmware defaults");
-  for (const k of Object.keys(defaults)) assert.ok(SC.SETTING_KEYS.includes(k) || k === "tsl6" || M.h2FeatureMax(k) !== undefined, `app knows ${k}`);
+  for (const k of Object.keys(defaults)) assert.ok(SC.SETTING_KEYS.includes(k) || k === "tsl6" || k === "torque" || M.h2FeatureMax(k) !== undefined, `app knows ${k}`);
   assert.deepEqual(M.h2Fields(), ["time", "jg", "jj", "lr", "rand"]);
   assert.equal(M.h2Order(), M.H2_ORDER_TSL6);
+});
+
+await test("Torque Ack: the switch, the flags and the block of firmware with scrl_torque.h", () => {
+  assert.equal(defaults.torque, 0, "the firmware reports the switch as 0 or 1, off by default");
+  assert.ok(SC.hasTorque(defaults) && !SC.hasTorque(oldDefaults), "a board without the key has no switch");
+  assert.equal(A.H2_DEFAULTS.torque, 0, "Restore defaults turns Torque Ack off");
+  assert.deepEqual(SC.settingsDiff({ ...defaults, torque: 1 }, A.H2_DEFAULTS), { torque: 0 });
+  assert.deepEqual(SC.settingsDiff(oldDefaults, A.H2_DEFAULTS), {}, "and names no key that an older board does not have");
+  // Bits 19-22 = ScrlTorqueBlock, in the order of the firmware enum.
+  assert.equal(SC.torqueBlock(0), "none");
+  assert.equal(SC.torqueBlock(SC.FLAG.TORQUE_BUS | SC.FLAG.TORQUE_PROVEN | (7 << 19)), "no_prompt");
+  assert.equal(SC.torqueBlock(9 << 19), "rest");
+  assert.equal(SC.torqueBlock(15 << 19), "code 15");
+  for (const b of SC.TORQUE_BLOCKS) assert.ok(SC.TORQUE_BLOCK_TEXT[b], `text for ${b}`);
+  assert.equal(SC.parseStatus(V.big_status_json).flags, 0x7FFFFF, "the Status JSON holds the 23 defined bits");
 });
 
 await test("the image of the connected board from the flash site", () => {

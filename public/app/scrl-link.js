@@ -9,7 +9,7 @@
 import { LinkBase, platformChunk, encode } from "./ble.js";
 import * as SC from "../lib/scrl.js";
 import { h2Status, h2SettingsWrite, h2EngineStatus, h2BoardFieldsWrite, H2_DEFAULTS } from "../lib/scrl-tsl6.js";
-import { h2SetBoardSettings, h2SetIntervalMax, h2SetEngine } from "../lib/h2-menus.js";
+import { h2SetBoardSettings, h2SetIntervalMax, h2SetEngine, h2SetTorqueBus } from "../lib/h2-menus.js";
 import { CAP, CaptureRecorder, captureStartCommand, captureStopCommand, captureMarkCommand } from "../lib/scrl-capture.js";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -119,6 +119,7 @@ export class ScrlLink extends LinkBase {
     this.name = transport.name;
     this.chunk = +store("tsl6.h2chunk") || platformChunk(); // bytes per write of the firmware update
     this.board = { info: null, status: null, statusAt: 0, settings: null, live: null, flags: 0 };
+    h2SetTorqueBus(false);
     this.updating = false; this.expectRestart = false; this.pollTimer = 0;
     this.otaWaiters = []; this.otaCredit = 0; this.otaStopped = null;
     this.capture = null; this.captureLive = false; this.captureSubscribed = false; this.captureEmit = 0;
@@ -223,11 +224,18 @@ export class ScrlLink extends LinkBase {
     // This read is the newest data: take all 16 flag bits from it. A Live record that comes later (once per
     // second) then replaces the low byte. The last Live record is older than this read and must not win.
     B.flags = B.status.flags;
+    h2SetTorqueBus(B.flags & SC.FLAG.TORQUE_BUS);
   }
   takeLive(live) {
     const B = this.board;
     B.live = live;
     B.flags = SC.mergeFlags(B.status ? B.status.flags : 0, live.flagsLow);
+    // Firmware with Torque Ack: the first 0x370 shows in the Live record (bit 3) up to some seconds before the next
+    // Status read brings bit 16. Read the Status now, one time, so the pages do not offer Scroll Ack on that bus.
+    if ((live.flagsLow & SC.FLAG.WRONG_BUS) && !(B.flags & SC.FLAG.TORQUE_BUS) && SC.hasTorque(B.settings) && !this.busRead) {
+      this.busRead = true;
+      this.t.read("status").then(raw => { this.takeStatus(raw); this.pushStatus(true); }).catch(e => this.log(`board: status read after 0x370: ${e.message}`, "warn"));
+    }
     this.pushStatus(false);
   }
   // Give the pages a new status only when its bytes change: the Car tab rebuilds on each status event.
