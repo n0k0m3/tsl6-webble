@@ -132,7 +132,9 @@ export class LinkBase extends EventTarget {
     } catch (e) {
       if (!this.connected || this.chunk <= SAFE_CHUNK) throw e;
       this.log(`write failed (${e.message}): bytes per write ${this.chunk} -> ${SAFE_CHUNK}`, "warn");
-      this.setChunk(SAFE_CHUNK);
+      // For this link only, as in lib/tsl6-flash.js. One failed write can have another cause, and a saved 20 makes every
+      // later flash 10 times longer.
+      this.chunk = SAFE_CHUNK;
       await sleep(600); // let the module's parser time out (500 ms) before the full resend
       return this.writeFrame(frame);
     }

@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import * as F from "../public/lib/tsl6-flash.js";
+import { LinkBase } from "../public/app/ble.js";
 
 let n = 0;
 const test = async (name, fn) => { await fn(); n++; console.log(`ok ${n} - ${name}`); };
@@ -146,6 +147,20 @@ await test("reconnectFast retries until attach works, and stops when told", asyn
     attach: async () => { calls++; }, connected: () => false, keepGoing: () => false, close: () => {}, log: () => {}, sleep: () => Promise.resolve(),
   });
   assert.equal(stopped, false); assert.equal(calls, 0);
+});
+
+await test("a failed large write drops this link to 20 bytes per write, and does not save that", async () => {
+  const saved = new Map([["tsl6.chunk", "180"]]);
+  globalThis.localStorage = { getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, v) };
+  const sizes = [];
+  class Link extends LinkBase { async rawWrite(part) { sizes.push(part.length); if (part.length > 20) throw new Error("GATT operation failed"); } }
+  const link = new Link(); link.connected = true;
+  await link.send(0x57, new Uint8Array(100));
+  assert.deepEqual(sizes, [106, 20, 20, 20, 20, 20, 6], "one large try, then the whole frame again in small writes");
+  assert.equal(link.chunk, 20);
+  assert.equal(saved.get("tsl6.chunk"), "180");
+  assert.equal(new Link().chunk, 180, "the next connection starts with the saved size");
+  delete globalThis.localStorage;
 });
 
 await test("passphrase gate rejects a wrong passphrase", async () => {
