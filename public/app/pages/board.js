@@ -163,24 +163,60 @@ definePage("board", () => {
     draw();
   }
 
-  // Torque Ack: the first switch-on has a confirm. A 0x370 echo faulted a car (see the firmware README).
-  async function setTorque(on) {
+  // The text under the Torque Ack card, the same for each mode.
+  const TQ_FOOT = ["The \"Message only\" and \"Early\" modes send only while AP is on and you do not hold the wheel. The hypery modes follow hypery's own rules. Torque Ack does not answer the cabin camera.",
+    "“仅应答提示”和“提前应答”模式仅在AP开启且你未握方向盘时发送。hypery模式遵循hypery自己的规则。扭矩应答不能应对车内摄像头。"];
+  // The text under the mode list: how the mode works.
+  const tqHint = mode => { const m = SC.TORQUE_MODES[mode]; return m ? L(...m.how) : ""; };
+  // The first row of the card: a short word for what Torque Ack does now, and one plain line about it.
+  // The key is the block reason of the board (SC.TORQUE_BLOCKS).
+  const TQ_STATUS = {
+    none: [["Answering", "应答中"], ["The board sends frames now", "模块正在发送帧"]],
+    disabled: [["Off", "关闭"], ["Torque Ack is off", "扭矩应答已关闭"]],
+    tx_denied: [["Paused", "暂停"], ["Listen-Only, Autopark, a car update, or the bus check", "只听模式、自动泊车、车辆更新或总线检查"]],
+    bad_frame: [["Bad car frame", "原车帧无效"], ["The last steering frame of the car failed the check", "最近的原车转向帧未通过校验"]],
+    no_proof: [["Checking", "校验中"], ["The board checks 25 car frames first", "模块先校验25个原车帧"]],
+    stale: [["Too late", "过迟"], ["The car frame was too old to answer", "原车帧过旧，无法应答"]],
+    ap_off: [["AP off", "AP未开启"], ["The car does not report AP on", "车辆未报告AP开启"]],
+    no_prompt: [["Ready", "就绪"], ["The car asks for nothing now", "车辆当前没有要求"]],
+    driver_torque: [["Hands on", "手已扶"], ["You hold the wheel", "你正握着方向盘"]],
+    rest: [["Rest", "间歇"], ["Pause between two bursts", "两段之间的停顿"]],
+  };
+
+  // Torque Ack: each change to a mode that sends has a confirm. A 0x370 echo faulted a car (see the firmware README).
+  // want is the mode: 0 off, 1 to SC.torqueModeMax(info). A board with the switch only knows 0 and 1.
+  const TQ_PROMPT_LEAD = ["Turn Torque Ack on? When the car shows a hands-on prompt, the board sends changed copies of the steering frame 0x370.",
+    "开启扭矩应答吗？车辆显示手扶提示时，模块会发送修改后的转向帧0x370。"];
+  const TQ_LEAD = {
+    1: TQ_PROMPT_LEAD,
+    2: TQ_PROMPT_LEAD,
+    3: ["Answer before the message shows? About 2 s after the car starts to want hands, and before a message shows, the board sends changed copies of the steering frame 0x370. The car then does not ask for your hands at all: the cabin camera and you are the only checks that stay.",
+      "在提示出现前应答吗？车辆开始要求手扶约2秒后、提示出现之前，模块会发送修改后的转向帧0x370。此后车辆完全不再要求手扶：只剩车内摄像头和你自己在监督。"],
+    5: ["Turn on hypery's standard mode? The board sends a changed copy of each steering frame 0x370, with no end, also while AP is off, and it sets the hands-on level bits.",
+      "开启hypery标准模式吗？模块会对每个转向帧0x370持续发送修改后的副本，AP关闭时也发送，并设置手扶等级位。"],
+    6: ["Turn on hypery's standard mode with bursts? The board sends a changed copy of each steering frame 0x370 for 1 s, then nothing for 1.5 s, all the time, also while AP is off. It sets the hands-on level bits.",
+      "开启带分段的hypery标准模式吗？模块对每个转向帧0x370发送修改后的副本1秒，然后停1.5秒，持续循环，AP关闭时也发送，并设置手扶等级位。"],
+    4: ["Turn on hypery's EPAS-faithful mode? The model of hypery decides when the board sends changed copies of the steering frame 0x370, and with which torque. It also answers before a message shows, and it can send for each steering frame without end. hypery has not confirmed this mode on a car.",
+      "开启hypery EPAS仿真模式吗？由hypery的模型决定模块何时发送修改后的转向帧0x370以及使用的扭矩。它也会在提示出现前应答，并可能对每个转向帧持续发送。hypery尚未在车上确认此模式。"],
+  };
+  const TQ_TAIL = [" On one car such frames turned traction control and stability control off until the car slept. Only the mode with the times of firmware 0.9.0 ran on a car, on one car. The board cannot tell Party CAN from Chassis CAN: connect it to Party CAN only.",
+    "曾有车辆因此类帧导致牵引力控制和车身稳定控制关闭，直到车辆休眠。只有采用固件0.9.0时间参数的模式在一辆车上运行过。模块无法区分Party CAN和底盘CAN：只能接到Party CAN。"];
+  async function setTorque(want) {
     const B = board();
-    if (on && !(await confirmBox({
-      en: "Turn Torque Ack on? When the car shows a hands-on prompt, the board sends changed copies of the steering frame 0x370. On one car such frames turned traction control and stability control off until the car slept. Torque Ack is not tested on a car. The board cannot tell Party CAN from Chassis CAN: connect it to Party CAN only.",
-      zh: "开启扭矩应答吗？车辆显示手扶提示时，模块会发送修改后的转向帧0x370。曾有车辆因此类帧导致牵引力控制和车身稳定控制关闭，直到车辆休眠。扭矩应答尚未在车上测试。模块无法区分Party CAN和底盘CAN：只能接到Party CAN。",
-    }, L("Torque Ack", "扭矩应答"), L("Turn on", "开启"), { focusCancel: true }))) { draw(); return; }
+    const max = SC.torqueModeMax(B && B.info);
+    const lead = TQ_LEAD[want];
+    if (want !== 0 && (!lead || want > max || !(await confirmBox({ en: lead[0] + TQ_TAIL[0], zh: lead[1] + TQ_TAIL[1] },
+      L("Torque Ack", "扭矩应答"), L("Turn on", "开启"), { focusCancel: true })))) { draw(); return; }
     // The dialog was open for some time: the same board, on the same kind of bus, must still be there.
     if (board() !== B || !torqueBus()) { draw(); return; }
-    const want = on ? 1 : 0;
     let held = null;
     try { held = (await S.link.writeSettings({ torque: want })).torque; }
     catch (e) {
       // The write can be in the board although the read after it failed. Read again before the page shows a state.
       held = await S.link.refresh().then(() => (board() === B ? B.settings.torque : null), () => null);
     }
-    tqUnknown = held !== 0 && held !== 1;
-    if (tqUnknown) toast(L("Not confirmed: the app could not read the switch back. Connect again and check it.", "未确认：无法读回开关状态。请重新连接后检查。"), "bad", 4000);
+    tqUnknown = !(Number.isInteger(held) && held >= 0 && held <= max);
+    if (tqUnknown) toast(L("Not confirmed: the app could not read the setting back. Connect again and check it.", "未确认：无法读回设置。请重新连接后检查。"), "bad", 4000);
     else if (held === want) toast(L("Saved", "已保存"), "ok");
     else toast(L("The board did not take it.", "模块未接受。"), "bad", 3500);
     draw();
@@ -256,16 +292,29 @@ definePage("board", () => {
 
     if (tq) {
       const canSwitch = SC.hasTorque(board().settings);
-      refs.tqSw = toggle({ checked: null, label: L("Torque Ack", "扭矩应答"), onchange: v => setTorque(v) });
-      refs.tqSw.dataset.id = "board-torque";
+      // Firmware 0.9.3 and later has a list of modes. An older board has the switch: off, or the answer to a prompt.
+      builtTqModes = SC.torqueModeMax(board().info);
+      refs.tqSw = refs.tqSel = null;
+      if (builtTqModes > 1) {
+        refs.tqSel = h("select", { class: "text", "data-id": "board-torque-mode", "aria-label": L("Torque Ack mode", "扭矩应答模式"),
+          onchange: e => setTorque(Number(e.target.value)) },
+          ...SC.TORQUE_MODES.slice(0, builtTqModes + 1).map((m, i) => h("option", { value: String(i) }, L(m.en, m.zh))));
+      } else {
+        refs.tqSw = toggle({ checked: null, label: L("Torque Ack", "扭矩应答"), onchange: v => setTorque(v ? 1 : 0) });
+        refs.tqSw.dataset.id = "board-torque";
+      }
+      refs.tqHint = h("div", { class: "li-sub", "data-id": "board-torque-hint" });
       el.append(grp(h("div", { class: "sec-label" }, L("Torque Ack", "扭矩应答")), h("div", { class: "card", "data-id": "board-torque-card" },
         canSwitch ? h("div", { class: "li first" }, h("span", { class: "chip" }, icon("steering-wheel", 22)),
-          h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, L("Answer the hands-on prompt", "应答手扶提示"))),
-            h("div", { class: "li-sub" }, L("Sends 0x370 with a small torque value, in bursts", "分段发送带小扭矩值的0x370"))), refs.tqSw) : null,
-        block("tqBlock", "Block", "阻止原因"), kv("tqProof", "Car frame check", "原车帧校验"), kv("tqAp", "AP per EPAS", "EPAS显示的AP"),
-        kv("hands", "Hands-on state", "手扶状态"), kv("das", "DAS age", "DAS数据延迟"), kv("tqSent", "Frames sent since power-on", "上电后已发出的帧")),
-      h("p", { class: "sec-foot" }, L("The board sends only after 25 car frames in a row had the checksum and the counter that it expects, only while EPAS and DAS report AP on and DAS shows a prompt (hands-on state 3 to 5), and never while the driver holds the wheel. A burst lasts at most 1.5 s, then the board sends nothing for 1.5 s. Torque Ack does not answer the cabin camera. It is not tested on a car.",
-        "仅当连续25个原车帧的校验和与计数器符合预期、EPAS和DAS均显示AP开启且DAS显示提示（手扶状态3至5）、驾驶员未握方向盘时，模块才发送。每段最长1.5秒，之后1.5秒内不发送。扭矩应答不能应对车内摄像头。尚未在车上测试。"))));
+          h("div", { class: "li-text" }, h("div", { class: "li-title" }, h("span", null, L("Answer the hands-on check", "应答手扶检测"))),
+            h("div", { class: "li-sub" }, L("Sends 0x370 with a small torque value", "发送带小扭矩值的0x370"))), refs.tqSw) : null,
+        canSwitch && refs.tqSel ? h("div", { class: "form" }, refs.tqSel, refs.tqHint) : null,
+        block("tqBlock", "Status", "状态"), kv("tqProof", "Car frame check", "原车帧校验"), kv("tqAp", "AP per EPAS", "EPAS显示的AP"),
+        kv("hands", "Hands-on state", "手扶状态"), kv("das", "DAS age", "DAS数据延迟"),
+        kv("tqAnswers", "Answers since power-on", "上电后应答次数"), kv("tqSent", "Frames sent since power-on", "上电后已发出的帧")),
+      h("p", { class: "sec-foot" }, L(...TQ_FOOT))));
+      // The line under "Status" is a sentence, not a code.
+      refs.tqBlockCode.className = "li-sub";
     }
 
     if (!tq) el.append(grp(h("div", { class: "sec-label" }, L("Live state", "实时状态")), h("div", { class: "card" },
@@ -302,7 +351,7 @@ definePage("board", () => {
     if (!B || !B.status || !refs.banner) return;
     const st = B.status, lv = B.live;
     // The first 0x370 after the connect changes the page: build it again.
-    if (torqueBus() !== builtTq) { build(); return; }
+    if (torqueBus() !== builtTq || (builtTq && SC.torqueModeMax(B.info) !== builtTqModes)) { build(); return; }
     boardBanner(refs.banner);
     refs.opSw.set(st.opMode === 1);
     // The listen-only build cannot send: Active is locked. A stored Active can still be turned off.
@@ -326,16 +375,28 @@ definePage("board", () => {
     set("native", age(lv ? lv.nativeAge : st.nativeAge));
     set("das", age(lv ? lv.dasAge : st.dasAge));
     for (const k of ["delay_ms", "gap_ms", "interval_ms"]) set(k, `${B.settings[k]} ms`);
+    const tqMode = SC.hasTorque(B.settings) ? B.settings.torque : 0;
     if (refs.tqSw) {
-      refs.tqSw.set(tqUnknown ? null : B.settings.torque === 1);
+      refs.tqSw.set(tqUnknown ? null : tqMode >= 1);
       // A build that never sends: the switch can go off, not on.
-      refs.tqSw.disabled = never && B.settings.torque !== 1;
+      refs.tqSw.disabled = never && tqMode === 0;
     }
+    if (refs.tqSel) {
+      // The list shows what the board holds. An unknown result shows no entry.
+      refs.tqSel.value = tqUnknown ? "" : String(tqMode);
+      refs.tqSel.disabled = never && tqMode === 0;
+    }
+    if (refs.tqHint) refs.tqHint.textContent = tqHint(tqUnknown ? -1 : tqMode);
     if (refs.tqBlock) {
       const tb = SC.torqueBlock(B.flags);
-      refs.tqBlock.textContent = SC.TORQUE_BLOCK_TEXT[tb] || "—"; refs.tqBlockCode.textContent = tb;
+      const ts = TQ_STATUS[tb];
+      refs.tqBlock.textContent = ts ? L(...ts[0]) : tb; refs.tqBlockCode.textContent = ts ? L(...ts[1]) : "";
+      refs.tqBlockCode.title = tb;
       set("tqProof", has(F.TORQUE_PROVEN) ? L("checksum and counter fit", "校验和与计数器相符") : L("not passed", "未通过"));
       set("tqAp", has(F.TORQUE_AP) ? L("on", "开启") : L("off", "关闭"));
+      // On a bus with 0x370 the sent count of the board is the count of Torque Ack answers (bursts or model runs).
+      // Firmware before 0.9.3 keeps it at 0 there.
+      set("tqAnswers", SC.torqueModeMax(B.info) > 1 ? (lv ? lv.sent : st.sent) : "—");
       set("tqSent", st.tx.ok);
     }
     set("rxAll", st.rx.all); set("rx3c2", st.rx.x3c2); set("rx39b", st.rx.x39b); set("rx370", st.rx.x370); set("rx257", st.rx.x257);
@@ -346,6 +407,7 @@ definePage("board", () => {
 
   const offs = [];
   let builtTq = false;
+  let builtTqModes = 1;
   let tqUnknown = false; // a write of the Torque Ack switch whose result the app could not read back
   build();
   return {

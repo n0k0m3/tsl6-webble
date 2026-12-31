@@ -1,6 +1,6 @@
 {
  "about": "Protocol of the BLE board, from its firmware. Written by tools/scrl-fixture.mjs. Do not edit.",
- "firmware_commit": "a17ec66",
+ "firmware_commit": "19ec55b",
  "flags": {
   "TX_ALLOWED": 1,
   "TIMER_ARMED": 2,

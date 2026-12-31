@@ -477,7 +477,7 @@ await scenario("torque-bus-gives-torque-ack-only", "mock=h2&torque", {}, async p
   await page.waitForSelector("[data-id=board-torque-card]");
   assert.equal(await page.locator("[data-page=board] [data-row=sent]").count(), 0);
   assert.equal(await page.locator("[data-id=board-delay_ms]").count(), 0);
-  assert.match(await kv(page, "tqBlock"), /Torque Ack is off/);
+  assert.equal(await kv(page, "tqBlock"), "Off");
   assert.match(await kv(page, "tqProof"), /checksum and counter fit/);
   assert.equal(await kv(page, "tqSent"), "0");
   // The switch asks first. Cancel keeps it off.
@@ -486,11 +486,11 @@ await scenario("torque-bus-gives-torque-ack-only", "mock=h2&torque", {}, async p
   assert.match(await text(page, ".dlg"), /cannot tell Party CAN from Chassis CAN/);
   await page.click(".dlg-btn:not(.primary)");
   await page.waitForSelector(".dlg", { state: "detached" });
-  assert.match(await kv(page, "tqBlock"), /Torque Ack is off/);
+  assert.equal(await kv(page, "tqBlock"), "Off");
   await page.click("[data-id=board-torque]");
   await dlgOk(page);
   await toastIs(page, /Saved/);
-  await page.waitForFunction(() => /No hands-on prompt/.test(document.querySelector("[data-page=board] [data-row=tqBlock] .kv").textContent), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("[data-page=board] [data-row=tqBlock] .kv").textContent === "Ready", null, { timeout: 5000 });
   // The switch shows what the board holds, and the Car tab names the one function that is on.
   assert.equal(await page.getAttribute("[data-id=board-torque]", "aria-checked"), "true");
   await tab(page, "status");
@@ -501,6 +501,81 @@ await scenario("torque-bus-gives-torque-ack-only", "mock=h2&torque", {}, async p
   await page.click("[data-id=board-torque]");
   await page.waitForFunction(() => document.querySelector("[data-id=board-torque]").getAttribute("aria-checked") === "false");
   assert.equal(await page.locator(".dlg").count(), 0);
+});
+
+// Firmware 0.9.3 names its Torque Ack modes in the Info text: the Board page has a list in place of the switch, and
+// the Car tab shows the count of answers and of frames.
+await scenario("torque-bus-mode-list", "mock=h2&torque&tmodes=6", {}, async page => {
+  await page.click("[data-id=connect]");
+  await page.waitForSelector("[data-id=car-torquebus]", { timeout: 20000 });
+  await page.click("[data-id=open-board]");
+  await page.waitForSelector("[data-id=board-torque-card]");
+  const sel = "[data-id=board-torque-mode]";
+  assert.equal(await page.locator("[data-id=board-torque]").count(), 0, "no switch with a mode list");
+  assert.deepEqual(await page.$$eval(`${sel} option`, os => os.map(o => o.textContent)),
+    ["Off", "Message only (0.9.0)", "Message only (0.9.1)", "Early (0.9.2)", "hypery EPAS-faithful", "hypery standard",
+      "hypery standard, bursts"]);
+  assert.equal(await text(page, "[data-id=board-torque-hint]"), "The board sends nothing.");
+  // The first row is a short status with one plain line, not a code.
+  assert.equal(await kv(page, "tqBlock"), "Off");
+  assert.equal(await text(page, "[data-page=board] [data-row=tqBlock] .li-sub"), "Torque Ack is off");
+  await page.waitForFunction(q => document.querySelector(q).value === "0", sel);
+  assert.equal(await kv(page, "tqAnswers"), "0");
+  // Each mode that sends asks first, with its own text. Cancel keeps the mode.
+  await page.selectOption(sel, "3");
+  assert.match(await text(page, ".dlg"), /before a message shows/);
+  assert.match(await text(page, ".dlg"), /does not ask for your hands at all/);
+  assert.match(await text(page, ".dlg"), /traction control and stability control off/);
+  await page.click(".dlg-btn:not(.primary)");
+  await page.waitForSelector(".dlg", { state: "detached" });
+  await page.waitForFunction(q => document.querySelector(q).value === "0", sel);
+  await page.selectOption(sel, "3");
+  await dlgOk(page);
+  await toastIs(page, /Saved/);
+  // The text under the card follows the mode that the board holds.
+  const foot = re => page.waitForFunction(r => new RegExp(r).test(document.querySelector("[data-id=board-torque-hint]").textContent), re, { timeout: 5000 });
+  await foot("up to 2 short bursts, so the message does not show");
+  assert.equal(await page.locator("[data-id=board-torque-frames]").count(), 0, "no line with a frame count");
+  assert.equal(await page.$eval(sel, e => e.value), "3");
+  // Another mode that sends asks again.
+  await page.selectOption(sel, "4");
+  assert.match(await text(page, ".dlg"), /model of hypery decides/);
+  await dlgOk(page);
+  await foot("slowly changing torque with no pause");
+  assert.equal(await page.$eval(sel, e => e.value), "4");
+  await page.selectOption(sel, "1");
+  assert.match(await text(page, ".dlg"), /When the car shows a hands-on prompt/);
+  await dlgOk(page);
+  await foot("bursts of 1\\.5 s until the message clears");
+  assert.equal(await page.$eval(sel, e => e.value), "1");
+  // hypery standard asks too. Cancel keeps mode 1. Then it goes on, and its text says that it is always on.
+  await page.selectOption(sel, "5");
+  assert.match(await text(page, ".dlg"), /hypery's standard mode/);
+  assert.match(await text(page, ".dlg"), /also while AP is off/);
+  assert.doesNotMatch(await text(page, "[data-page=board]"), /at most \d/);
+  await page.click(".dlg-btn:not(.primary)");
+  await page.waitForSelector(".dlg", { state: "detached" });
+  await page.waitForFunction(q => document.querySelector(q).value === "1", sel);
+  await page.selectOption(sel, "5");
+  await dlgOk(page);
+  await foot("^Always on\\.");
+  await page.selectOption(sel, "6");
+  assert.match(await text(page, ".dlg"), /for 1 s, then nothing for 1\.5 s/);
+  await dlgOk(page);
+  await foot("burst option: 1 s on, then 1\\.5 s off");
+  await page.selectOption(sel, "1");
+  await dlgOk(page);
+  await foot("bursts of 1\\.5 s until the message clears");
+  // The Car tab names the function with its counts.
+  await tab(page, "status");
+  await page.waitForFunction(() => /Torque Ack · 0 answers · 0 frames/.test(document.querySelector(".cl-tt").textContent), null, { timeout: 5000 });
+  // Off needs no confirm.
+  await page.click("[data-id=open-board]");
+  await page.waitForSelector("[data-id=board-torque-card]");
+  await page.selectOption(sel, "0");
+  await toastIs(page, /Saved/);
+  assert.equal(await page.locator(".dlg").count(), 0);
+  await page.waitForFunction(() => document.querySelector("[data-page=board] [data-row=tqBlock] .kv").textContent === "Off", null, { timeout: 5000 });
 });
 
 // The first 0x370 comes some seconds after the connect. A dialog that was opened for Vehicle CAN must not act on

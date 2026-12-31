@@ -9,6 +9,7 @@
 //   ?mock=h2&nocap    firmware before 0.4.0: no Capture characteristic   ?mock=h2&capdrop=N   the link drops N s into a capture
 //   ?mock=h2&capdup   each capture packet arrives two times (seen with a real phone, 2026-11-20)
 //   ?mock=h2&torque   firmware 0.9.0 on a bus that carries 0x370: Torque Ack only   &torquelate=N   the first 0x370 comes N s after the connect
+//   &tmodes=6         firmware 0.9.3: the Torque Ack mode list (modes 0 to 6) in place of the switch
 //   ?mock=h2&notsl6   firmware before 0.5.0: no TSL6 engine ("tsl6" settings key, no TSL6 characteristic)
 //   ?mock=h2&noengine firmware 0.5.0: the "tsl6" settings key, but no TSL6 characteristic
 // The TSL6 characteristic (0.6.0) runs the mock TSL6 module of the app (mock.js), with the board ID as its UID14.
@@ -40,13 +41,15 @@ export class MockH2Transport {
     this.torqueBus = q.has("torque");
     if (this.torqueBus) this.settings.torque = 0;
     this.torqueLate = Number(q.get("torquelate")) || 0;
+    // The mode list of firmware 0.9.3 (Info "tmodes"): "&tmodes=6". Without it the board has the switch of 0.9.0.
+    this.tmodes = Math.max(0, Math.min(6, Number(q.get("tmodes")) || 0));
     this.passkey = ""; this.refused = 0;
     this.lock = q.has("lock"); this.pending = q.has("pending"); this.authFails = q.has("pair") ? 3 : 0;
     this.cut = Number(q.get("cut")) || 0;
     this.board = SC.BOARDS[q.get("board")] ? q.get("board") : "nanoh2-minican";
     this.chip = SC.BOARDS[this.board].chip;
     this.can = q.get("can") || "twai";
-    this.boot = Date.now(); this.sent = this.torqueBus ? 0 : 1284; this.fw = this.torqueBus ? "0.9.0" : "0.1.0"; this.rx = 0; this.ota = null; this.lines = [];
+    this.boot = Date.now(); this.sent = this.torqueBus ? 0 : 1284; this.fw = this.torqueBus ? (this.tmodes ? "0.9.3" : "0.9.0") : "0.1.0"; this.rx = 0; this.ota = null; this.lines = [];
     this.say("BOOT reset reason 1, power-on count 42");
     this.say("CAN  started Active");
     setInterval(() => this.tick(), 1000);
@@ -140,7 +143,7 @@ export class MockH2Transport {
     await sleep(40);
     if (!this.up) throw new Error("GATT Server is disconnected");
     if (name === "info") {
-      return enc.encode(`{"fw":"${this.fw}","build":"4d298926","built":"Nov 15 2026 15:33:32","idf":"v5.5.6","board":"${this.board}","chip":"${this.chip}","can":"${this.can}","id":"74dafe000001","rst_log":[${this.pending ? 3 : 1},1,1,9]${this.imax ? `,"imax":${this.imax}` : ""}${this.otaw ? ',"otaw":1' : ""}}`);
+      return enc.encode(`{"fw":"${this.fw}","build":"4d298926","built":"Nov 15 2026 15:33:32","idf":"v5.5.6","board":"${this.board}","chip":"${this.chip}","can":"${this.can}","id":"74dafe000001","rst_log":[${this.pending ? 3 : 1},1,1,9]${this.imax ? `,"imax":${this.imax}` : ""}${this.otaw ? ',"otaw":1' : ""}${this.tmodes ? `,"tmodes":${this.tmodes}` : ""}}`);
     }
     if (this.q.has("nopair")) { if (++this.refused >= 3) this.drop(0); throw new Error("GATT Error: insufficient authentication"); }
     if (this.authFails > 0) { this.authFails--; throw new Error("GATT Error: insufficient authentication"); }
@@ -192,7 +195,10 @@ export class MockH2Transport {
         if (!Number.isInteger(v) || v < 0 || v > max) throw new Error("GATT Error: value not allowed");
         s[k] = v; continue;
       }
-      if (k === "torque" && this.torqueBus) { if (v !== true && v !== false && v !== 0 && v !== 1) throw new Error("GATT Error: value not allowed"); s.torque = +v; continue; }
+      if (k === "torque" && this.torqueBus) {
+        if (v !== true && v !== false && !(Number.isInteger(v) && v >= 0 && v <= (this.tmodes || 1))) throw new Error("GATT Error: value not allowed");
+        s.torque = +v; continue;
+      }
       if (!SC.SETTING_KEYS.includes(k)) throw new Error("GATT Error: value not allowed");
       if (k === "enabled") { if (v !== true && v !== false && v !== 0 && v !== 1) throw new Error("GATT Error: value not allowed"); s.enabled = !!v; continue; }
       if (!Number.isInteger(v) || v < 0 || (k === "op_mode" && v > 1)) throw new Error("GATT Error: value not allowed");

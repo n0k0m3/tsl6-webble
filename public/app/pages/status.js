@@ -2,7 +2,7 @@
 // The command logic is the same as before the redesign; only the grouping and the look changed.
 import { h, L, toggle, icon, holdButton, pressable, toast, alertBox, showHelp, btn, helpButton, groupHelpButton, clear } from "../ui.js";
 import { S, definePage, onBus, send, ask, gate, rereadSoon, go, log, connect, askPassword, switchTab, isH2 } from "../app.js";
-import { boardName, FLAG, boardListenOnly } from "../../lib/scrl.js";
+import { boardName, FLAG, boardListenOnly, torqueModeMax } from "../../lib/scrl.js";
 import { toolsShown } from "./tools.js";
 import { H2_TYPE, H2_TSL6_TYPE, h2Has, h2HasEngine, h2ShowsRow } from "../../lib/h2-menus.js";
 import { h2PromptDiag } from "../../lib/scrl-tsl6.js";
@@ -415,8 +415,15 @@ definePage("status", () => {
       if (live.harnessUnplugged && shown(ROW_BY_ID.vehicleType)) refs.lanes.append(h("span", { class: "pill bad" }, L("Harness not plugged in", "线束未插好")));
       clear(refs.tt);
       // A bus with 0x370: the only function is Torque Ack. Its switch is a board setting, not a TSL6 status bit.
-      const tqOn = builtTq && S.link.board.settings && S.link.board.settings.torque === 1;
-      const lit = builtTq ? (tqOn ? [["torque", { tone: "", ico: "steering-wheel", name: L("Torque Ack", "扭矩应答") }]] : [])
+      const tqOn = builtTq && S.link.board.settings && S.link.board.settings.torque >= 1;
+      // The count of answers and of frames, as the tick count of Scroll Ack on Vehicle CAN. Firmware 0.9.3 and later
+      // has the count of answers (the sent count of the Live record on a bus with 0x370).
+      const tb = builtTq ? S.link.board : null;
+      const answers = tb && torqueModeMax(tb.info) > 1 ? (tb.live ? tb.live.sent : tb.status ? tb.status.sent : null) : null;
+      const frames = tb && tb.status ? tb.status.tx.ok : null;
+      const tqName = L("Torque Ack", "扭矩应答") + (answers == null ? "" : L(` · ${answers} answers`, ` · 已应答${answers}次`)) +
+        (frames == null ? "" : L(` · ${frames} frames`, ` · 已发送${frames}帧`));
+      const lit = builtTq ? (tqOn ? [["torque", { tone: "", ico: "steering-wheel", name: tqName }]] : [])
         : live.blank ? [] : Object.entries(switches).filter(([id]) => live.toggles[id] === true);
       if (!lit.length) refs.tt.append(h("span", { class: "cl-none" }, L("No function is on", "没有开启的功能")));
       for (const [, s] of lit) refs.tt.append(h("span", { class: "tt " + s.tone }, icon(s.ico, 20), h("span", null, s.name)));
