@@ -16,6 +16,10 @@ import { boardUpdate, latestRelease, checkRelease, fetchReleaseImage } from "../
 const U = { image: null, raw: null, checkedFor: "", fileName: "", errors: [], warnings: [], running: false, canAbort: false, abortAsked: false, sent: 0, size: 0, text: "", tone: "", fetching: false, source: "release" };
 const board = () => (isH2() && S.link.connected ? S.link.board : null);
 let redraw = () => {};
+// The progress of an update: at most 4 page updates per second. A write is 240 bytes or less, and the next write waits
+// for the page update, so an update after each write slows the transfer.
+let progressTimer = 0;
+const redrawProgress = () => { if (!progressTimer) progressTimer = setTimeout(() => { progressTimer = 0; redraw(); }, 250); };
 
 // The board that the image must fit: the connected board, or null.
 const target = () => { const B = board(); return B && B.info ? SC.boardOf(B.info) : null; };
@@ -84,7 +88,7 @@ async function start() {
     const r = await link.update(img, {
       onText: t => { U.text = t; redraw(); },
       onBegun: () => { U.canAbort = true; redraw(); },
-      onProgress: (sent, size) => { U.sent = sent; U.size = size; U.text = L(`Sent ${sent} of ${size} bytes (${Math.floor(sent * 100 / size)} %).`, `已发送 ${sent} / ${size} 字节（${Math.floor(sent * 100 / size)} %）。`); redraw(); },
+      onProgress: (sent, size) => { U.sent = sent; U.size = size; U.text = L(`Sent ${sent} of ${size} bytes (${Math.floor(sent * 100 / size)} %).`, `已发送 ${sent} / ${size} 字节（${Math.floor(sent * 100 / size)} %）。`); redrawProgress(); },
       onSent: () => { U.canAbort = false; redraw(); },
       aborted: () => U.abortAsked,
     });
