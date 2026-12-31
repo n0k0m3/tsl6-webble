@@ -23,6 +23,8 @@ jobs:
         run: node test/flash.mjs
       - name: BLE board codec and capture recorder
         run: node test/scrl.mjs
+      - name: Preload list of index.html
+        run: node test/preload.mjs
       - name: Server of the verify-tsl6-app skill
         run: node test/verify-serve.mjs
       # test/h2-ui.mjs imports playwright-core and launches the Google Chrome of the runner image.
